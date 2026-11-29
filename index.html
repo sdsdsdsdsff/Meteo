@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -16,7 +15,7 @@
       --temp: #fbbf24;
       --hum: #34d399;
       --press: #60a5fa;
-      --gas: #f472b6;
+      --air: #38bdf8;
       --noise: #a78bfa;
     }
 
@@ -31,7 +30,7 @@
     }
 
     .container {
-      max-width: 960px;
+      max-width: 1040px;
       margin: 0 auto;
     }
 
@@ -40,11 +39,25 @@
       margin-bottom: 28px;
     }
 
+    .brand-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
     header h1 {
-      font-size: 1.9rem;
+      font-size: 2rem;
       font-weight: 700;
       letter-spacing: -0.02em;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
 
     .status-badge {
@@ -72,10 +85,9 @@
       box-shadow: 0 0 10px #22c55e;
     }
 
-    /* Сетка текущих датчиков */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
       gap: 14px;
       margin-bottom: 28px;
     }
@@ -86,55 +98,66 @@
       border-radius: 18px;
       padding: 18px;
       box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
       transition: transform 0.2s ease;
     }
 
     .card:hover { transform: translateY(-2px); }
 
     .card-title {
-      font-size: 0.85rem;
+      font-size: 0.88rem;
       color: var(--muted);
-      margin-bottom: 10px;
+      margin-bottom: 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 6px;
     }
 
     .val-row {
       display: flex;
       align-items: baseline;
-      gap: 4px;
-      margin-bottom: 10px;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
     }
 
     .value {
-      font-size: 2.2rem;
+      font-size: 2rem;
       font-weight: 800;
-      line-height: 1;
+      line-height: 1.1;
     }
 
     .unit {
-      font-size: 1rem;
+      font-size: 0.9rem;
       color: var(--muted);
       font-weight: 600;
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      margin-bottom: 12px;
+      min-height: 18px;
     }
 
     .c-temp { color: var(--temp); }
     .c-hum { color: var(--hum); }
     .c-press { color: var(--press); }
-    .c-gas { color: var(--gas); }
+    .c-air { color: var(--air); }
     .c-noise { color: var(--noise); }
 
     .avg-day {
       font-size: 0.8rem;
       color: var(--muted);
-      padding-top: 8px;
+      padding-top: 10px;
       border-top: 1px solid rgba(255,255,255,0.06);
     }
 
     .avg-day b { color: var(--text); }
 
-    /* Блок статистики по времени суток */
     .section-box {
       background: var(--card);
       border: 1px solid var(--card-border);
@@ -153,7 +176,7 @@
     }
 
     .section-header h2 {
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       font-weight: 600;
     }
 
@@ -205,7 +228,7 @@
     footer {
       text-align: center;
       margin-top: 28px;
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       color: var(--muted);
     }
   </style>
@@ -213,6 +236,7 @@
 <body>
   <div class="container">
     <header>
+      <div class="brand-tag">Проект Mega-Ingener</div>
       <h1>Метеостанция • Дербент</h1>
       <div class="status-badge">
         <span class="dot" id="statusDot"></span>
@@ -220,44 +244,57 @@
       </div>
     </header>
 
-    <!-- Карточки текущих значений + среднее за сутки -->
     <div class="grid">
       <div class="card">
-        <div class="card-title"><span>Температура</span><span>🌡️</span></div>
-        <div class="val-row"><span class="value c-temp" id="temp">--.-</span><span class="unit">°C</span></div>
-        <div class="avg-day">Средняя за день: <b id="dayTemp">--.-</b> °C</div>
+        <div>
+          <div class="card-title"><span>Температура</span><span>🌡️</span></div>
+          <div class="val-row"><span class="value c-temp" id="temp">--.-</span><span class="unit">°C</span></div>
+          <div class="hint" id="tempHint">Ожидание данных</div>
+        </div>
+        <div class="avg-day">Средняя за сутки: <b id="dayTemp">--.-</b> °C</div>
       </div>
 
       <div class="card">
-        <div class="card-title"><span>Влажность</span><span>💧</span></div>
-        <div class="val-row"><span class="value c-hum" id="hum">--</span><span class="unit">%</span></div>
-        <div class="avg-day">Средняя за день: <b id="dayHum">--</b> %</div>
+        <div>
+          <div class="card-title"><span>Влажность</span><span>💧</span></div>
+          <div class="val-row"><span class="value c-hum" id="hum">--</span><span class="unit">%</span></div>
+          <div class="hint" id="humHint">Ожидание данных</div>
+        </div>
+        <div class="avg-day">Средняя за сутки: <b id="dayHum">--</b> %</div>
       </div>
 
       <div class="card">
-        <div class="card-title"><span>Давление</span><span>🧭</span></div>
-        <div class="val-row"><span class="value c-press" id="press">---</span><span class="unit">мм</span></div>
-        <div class="avg-day">Среднее за день: <b id="dayPress">---</b> мм</div>
+        <div>
+          <div class="card-title"><span>Давление</span><span>🧭</span></div>
+          <div class="val-row"><span class="value c-press" id="press">---</span><span class="unit">мм рт. ст.</span></div>
+          <div class="hint" id="pressHint">Ожидание данных</div>
+        </div>
+        <div class="avg-day">Среднее за сутки: <b id="dayPress">---</b> мм рт. ст.</div>
       </div>
 
       <div class="card">
-        <div class="card-title"><span>Загрязнение (MQ-135)</span><span>🍃</span></div>
-        <div class="val-row"><span class="value c-gas" id="gas">--</span><span class="unit">%</span></div>
-        <div class="avg-day">Среднее за день: <b id="dayGas">--</b> %</div>
+        <div>
+          <div class="card-title"><span>Качество воздуха</span><span>🍃</span></div>
+          <div class="val-row"><span class="value c-air" id="airStatus">--</span></div>
+          <div class="hint" id="airHint">Индекс примесей: --%</div>
+        </div>
+        <div class="avg-day">Среднее за сутки: <b id="dayAir">--</b></div>
       </div>
 
       <div class="card">
-        <div class="card-title"><span>Уровень шума</span><span>🎙️</span></div>
-        <div class="val-row"><span class="value c-noise" id="noise">--</span><span class="unit">%</span></div>
-        <div class="avg-day">Средний за день: <b id="dayNoise">--</b> %</div>
+        <div>
+          <div class="card-title"><span>Уровень шума</span><span>🎙️</span></div>
+          <div class="val-row"><span class="value c-noise" id="noiseStatus">--</span></div>
+          <div class="hint" id="noiseHint">Громкость: --%</div>
+        </div>
+        <div class="avg-day">Средний за сутки: <b id="dayNoise">--</b></div>
       </div>
     </div>
 
-    <!-- Таблица средних значений по времени суток -->
     <div class="section-box">
       <div class="section-header">
         <h2>Средние показатели по времени суток</h2>
-        <span>Сброс статистики ежедневно в 00:00 (МСК)</span>
+        <span>Обнуление статистики в 00:00 (МСК)</span>
       </div>
       <div class="table-wrap">
         <table>
@@ -267,7 +304,7 @@
               <th>Температура</th>
               <th>Влажность</th>
               <th>Давление</th>
-              <th>Воздух (газ)</th>
+              <th>Качество воздуха</th>
               <th>Шум</th>
             </tr>
           </thead>
@@ -310,7 +347,7 @@
     </div>
 
     <footer>
-      Mega-Ingener • Данные обновляются каждые 5 секунд через облако MQTT
+      Mega-Ingener • Метеостанция г. Дербент • Обновление каждые 5 секунд
     </footer>
   </div>
 
@@ -321,50 +358,80 @@
     const statusDot = document.getElementById("statusDot");
     const statusText = document.getElementById("statusText");
 
-    function fmt(val, suffix) {
-      return (val !== null && val !== undefined) ? `${val}${suffix}` : "--";
+    function describeAir(val) {
+      if (val === null || val === undefined) return "--";
+      if (val <= 30) return "Чистый";
+      if (val <= 60) return "Среднее";
+      return "Загазовано";
     }
 
-    function fillPeriod(prefix, obj) {
-      if (!obj) return;
-      document.getElementById(`${prefix}-t`).textContent = fmt(obj.t, " °C");
-      document.getElementById(`${prefix}-h`).textContent = fmt(obj.h, " %");
-      document.getElementById(`${prefix}-p`).textContent = fmt(obj.p, " мм");
-      document.getElementById(`${prefix}-g`).textContent = fmt(obj.g, " %");
-      document.getElementById(`${prefix}-n`).textContent = fmt(obj.n, " %");
-    }
-
-    client.on("connect", () => {
-      statusText.textContent = "Ожидание данных со станции...";
-      client.subscribe(TOPIC);
-    });
-
-    client.on("message", (topic, message) => {
-      try {
-        const data = JSON.parse(message.toString());
-
-        // Текущие
-        document.getElementById("temp").textContent  = data.temp  !== null ? data.temp.toFixed(1) : "--.-";
-        document.getElementById("hum").textContent   = data.hum   !== null ? data.hum : "--";
-        document.getElementById("press").textContent = data.press !== null ? data.press : "---";
-document.getElementById("gas").textContent   = data.gas   !== null ? data.gas : "--";
-document.getElementById("noise").textContent = data.noise !== null ? data.noise : "--";
-// Среднее за день
+    function describeNoise(val) {
+if (val === null || val === undefined) return "--";
+if (val <= 35) return "Тихо";
+if (val <= 65) return "Умеренно";
+return "Шумно";
+}
+function describePress(p) {
+if (p === null || p === undefined) return "Нет данных";
+if (p < 750) return "Пониженное давление";
+if (p > 768) return "Повышенное давление";
+return "Атмосферная норма";
+}
+function describeHum(h) {
+if (h === null || h === undefined) return "Нет данных";
+if (h < 35) return "Сухой воздух";
+if (h > 70) return "Повышенная влажность";
+return "Комфортная влажность";
+}
+function describeTemp(t) {
+if (t === null || t === undefined) return "Нет данных";
+if (t < 5) return "Холодно";
+if (t < 18) return "Прохладно";
+if (t <= 26) return "Комфортно";
+return "Жарко";
+}
+function fmt(val, suffix) {
+return (val !== null && val !== undefined) ? ${val}${suffix} : "--";
+}
+function fillPeriod(prefix, obj) {
+if (!obj) return;
+document.getElementById(${prefix}-t).textContent = fmt(obj.t, " °C");
+document.getElementById(${prefix}-h).textContent = fmt(obj.h, " %");
+document.getElementById(${prefix}-p).textContent = fmt(obj.p, " мм рт. ст.");
+document.getElementById(${prefix}-g).textContent = obj.g !== null ? ${describeAir(obj.g)} (${obj.g}%) : "--";
+document.getElementById(${prefix}-n).textContent = obj.n !== null ? ${describeNoise(obj.n)} (${obj.n}%) : "--";
+}
+client.on("connect", () => {
+statusText.textContent = "Ожидание данных со станции...";
+client.subscribe(TOPIC);
+});
+client.on("message", (topic, message) => {
+try {
+const data = JSON.parse(message.toString());
+document.getElementById("temp").textContent  = data.temp !== null ? data.temp.toFixed(1) : "--.-";
+document.getElementById("tempHint").textContent = describeTemp(data.temp);
+document.getElementById("hum").textContent   = data.hum !== null ? data.hum : "--";
+document.getElementById("humHint").textContent = describeHum(data.hum);
+document.getElementById("press").textContent = data.press !== null ? data.press : "---";
+document.getElementById("pressHint").textContent = describePress(data.press);
+document.getElementById("airStatus").textContent = describeAir(data.gas);
+document.getElementById("airHint").textContent   = data.gas !== null ? Уровень примесей: ${data.gas}% : "Нет данных";
+document.getElementById("noiseStatus").textContent = describeNoise(data.noise);
+document.getElementById("noiseHint").textContent   = data.noise !== null ? Громкость: ${data.noise}% : "Нет данных";
 if (data.day) {
 document.getElementById("dayTemp").textContent  = data.day.t !== null ? data.day.t.toFixed(1) : "--.-";
 document.getElementById("dayHum").textContent   = data.day.h !== null ? data.day.h : "--";
 document.getElementById("dayPress").textContent = data.day.p !== null ? data.day.p : "---";
-document.getElementById("dayGas").textContent   = data.day.g !== null ? data.day.g : "--";
-document.getElementById("dayNoise").textContent = data.day.n !== null ? data.day.n : "--";
+document.getElementById("dayAir").textContent   = data.day.g !== null ? ${describeAir(data.day.g)} (${data.day.g}%) : "--";
+document.getElementById("dayNoise").textContent = data.day.n !== null ? ${describeNoise(data.day.n)} (${data.day.n}%) : "--";
 }
-// По времени суток
 fillPeriod("m", data.morning);
 fillPeriod("d", data.noon);
 fillPeriod("e", data.evening);
 fillPeriod("n", data.night);
 const now = new Date().toLocaleTimeString("ru-RU");
 statusDot.classList.add("online");
-statusText.textContent = Онлайн • Обновлено в ${now};
+statusText.textContent = Станция онлайн • Обновлено в ${now};
 } catch (e) {
 console.error("Ошибка разбора JSON:", e);
 }
