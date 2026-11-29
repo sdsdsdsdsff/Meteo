@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Метеостанция Дербент — Mega-Ingener</title>
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
   <style>
     :root {
       --bg: #070d19;
@@ -342,7 +343,7 @@
       <h1>Метеостанция • Дербент</h1>
       <div class="status-badge">
         <span class="dot" id="statusDot"></span>
-        <span id="statusText">Загрузка модуля связи...</span>
+        <span id="statusText">Подключение к облаку...</span>
       </div>
     </header>
 
@@ -369,17 +370,8 @@
 
       <div class="card">
         <div class="card-top">
-Влажность
-
-
-
-
-
-
-
-
-
-
+          <span class="card-label">Влажность</span>
+          <div class="icon-circle" style="color: var(--hum);">
 --%
 
 
@@ -465,31 +457,7 @@ Mega-Ingener • Метеостанция г. Дербент • Прямой п
 
 const statusDot = document.getElementById("statusDot");
 const statusText = document.getElementById("statusText");
-const tempHistory = [];
-function loadScript(src) {
-return new Promise((resolve, reject) => {
-const s = document.createElement("script");
-s.src = src;
-s.onload = resolve;
-s.onerror = reject;
-document.head.appendChild(s);
-});
-}
-async function ensureMqttLibrary() {
-const cdns = [
-"unpkg.com",
-"cloudflare.com",
-"jsdelivr.net"
-];
-for (const url of cdns) {
-if (window.mqtt) return true;
-try {
-await loadScript(url);
-if (window.mqtt) return true;
-} catch (e) {}
-}
-return false;
-}
+const tempHistory = new Array();
 function setGauge(id, val, min, max) {
 const el = document.getElementById(id);
 if (!el || val === null || val === undefined || isNaN(val)) return;
@@ -502,10 +470,9 @@ document.getElementById(dotId).style.background = color;
 }
 function updateEqualizer(level) {
 const bars = document.querySelectorAll(".eq-bar");
-const weights = [0.4, 0.7, 0.9, 1.0, 0.75, 0.95, 0.85, 0.65, 0.9, 0.7, 0.5, 0.35];
 const color = level > 65 ? "#f87171" : level > 35 ? "#fbbf24" : "#a78bfa";
 bars.forEach((bar, i) => {
-const w = weights[i % weights.length];
+const w = 0.4 + ((i * 3) % 7) * 0.1;
 const h = Math.max(5, Math.round((level / 100) * 26 * w));
 bar.style.height = ${h}px;
 bar.style.background = level > 3 ? color : "rgba(167, 139, 250, 0.25)";
@@ -518,8 +485,8 @@ if (tempHistory.length > 40) tempHistory.shift();
 const line = document.getElementById("chartLine");
 const area = document.getElementById("chartArea");
 if (tempHistory.length < 2) return;
-const min = Math.min(...tempHistory) - 1;
-const max = Math.max(...tempHistory) + 1;
+const min = Math.min.apply(null, tempHistory) - 1;
+const max = Math.max.apply(null, tempHistory) + 1;
 const stepX = 1000 / (tempHistory.length - 1);
 let dLine = "";
 tempHistory.forEach((v, idx) => {
@@ -529,7 +496,7 @@ dLine += (idx === 0 ? M ${x} ${y} :  L ${x} ${y});
 });
 line.setAttribute("d", dLine);
 area.setAttribute("d", ${dLine} L 1000 140 L 0 140 Z);
-document.getElementById("chartInfo").textContent = Мин: ${Math.min(...tempHistory).toFixed(1)}°C • Макс: ${Math.max(...tempHistory).toFixed(1)}°C;
+document.getElementById("chartInfo").textContent = Мин: ${Math.min.apply(null, tempHistory).toFixed(1)}°C • Макс: ${Math.max.apply(null, tempHistory).toFixed(1)}°C;
 }
 function fmt(val, suffix) {
 return (val !== null && val !== undefined) ? ${val}${suffix} : "--";
@@ -594,15 +561,11 @@ const now = new Date().toLocaleTimeString("ru-RU");
 statusDot.classList.add("online");
 statusText.textContent = Онлайн • Обновлено в ${now};
 }
-async function startDashboard() {
-const ok = await ensureMqttLibrary();
-if (!ok) {
-statusText.textContent = "Не удалось загрузить библиотеку MQTT (проверьте интернет или VPN)";
-return;
-}
-statusText.textContent = "Подключение к облаку EMQX...";
+if (typeof mqtt === "undefined") {
+statusText.textContent = "Ошибка загрузки скрипта MQTT (проверьте интернет)";
+} else {
 const TOPIC = "meteo/derbent/Mega-Ingener";
-const client = window.mqtt.connect("wss://broker.emqx.io:8084/mqtt", {
+const client = mqtt.connect("wss://broker.emqx.io:8084/mqtt", {
 reconnectPeriod: 3000,
 connectTimeout: 8000
 });
@@ -618,7 +581,7 @@ applyData(data);
 console.error("Ошибка JSON:", e);
 }
 });
-client.on("error", (err) => {
+client.on("error", () => {
 statusText.textContent = "Ошибка связи с брокером — переподключение...";
 });
 client.on("offline", () => {
@@ -626,4 +589,3 @@ statusDot.classList.remove("online");
 statusText.textContent = "Связь потеряна — повторное подключение...";
 });
 }
-startDashboard();
