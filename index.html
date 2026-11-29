@@ -1,333 +1,379 @@
+### Часть 2. Код сайта для GitHub (`index.html`)
+
+Зайдите в свой репозиторий на GitHub, откройте файл **`index.html`**, удалите всё старое содержимое, вставьте этот код и нажмите **Commit changes**:
+
+```html
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Метеостанция • Дербент</title>
-<style>
-  :root {
-    --bg: #07090e;
-    --card: #111622;
-    --border: rgba(255, 255, 255, 0.08);
-    --cyan: #00f0ff;
-    --temp: #ffd700;
-    --hum: #4ade80;
-    --text-muted: #8b9bb4;
-  }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Метеостанция Дербент — Mega-Ingener</title>
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #131c31;
+      --card-border: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --temp: #fbbf24;
+      --hum: #34d399;
+      --press: #60a5fa;
+      --gas: #f472b6;
+      --noise: #a78bfa;
+    }
 
-  * { box-sizing: border-box; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
-  body {
-    background: radial-gradient(circle at top, #121b2e 0%, var(--bg) 65%);
-    color: #fff;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
-    margin: 0;
-    padding: 20px 14px;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #172554 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px 48px;
+    }
 
-  header {
-    text-align: center;
-    margin-bottom: 24px;
-    width: 100%;
-    max-width: 420px;
-  }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
 
-  h1 {
-    margin: 0 0 10px;
-    font-size: 24px;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    background: linear-gradient(90deg, #ffffff, var(--cyan));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
 
-  .status-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid var(--border);
-    padding: 6px 14px;
-    border-radius: 20px;
-    font-size: 13px;
-    color: var(--text-muted);
-  }
+    header h1 {
+      font-size: 1.9rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
 
-  .dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #f59e0b;
-    box-shadow: 0 0 8px #f59e0b;
-    transition: 0.3s;
-  }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--card-border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
 
-  .dot.online {
-    background: #22c55e;
-    box-shadow: 0 0 10px #22c55e;
-  }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ef4444;
+      box-shadow: 0 0 8px #ef4444;
+    }
 
-  .dot.err {
-    background: #ef4444;
-    box-shadow: 0 0 10px #ef4444;
-  }
+    .dot.online {
+      background: #22c55e;
+      box-shadow: 0 0 10px #22c55e;
+    }
 
-  .card {
-    width: 100%;
-    max-width: 420px;
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 18px;
-    padding: 22px;
-    margin-bottom: 16px;
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    transition: transform 0.2s ease, border-color 0.2s ease;
-  }
+    /* Сетка текущих датчиков */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 14px;
+      margin-bottom: 28px;
+    }
 
-  .card:hover {
-    transform: translateY(-2px);
-    border-color: rgba(0, 240, 255, 0.3);
-  }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.35);
+      transition: transform 0.2s ease;
+    }
 
-  .label {
-    font-size: 14px;
-    color: var(--text-muted);
-    margin-bottom: 6px;
-    font-weight: 500;
-  }
+    .card:hover { transform: translateY(-2px); }
 
-  .value-row {
-    display: flex;
-    align-items: baseline;
-    gap: 4px;
-  }
+    .card-title {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
 
-  .value {
-    font-size: 44px;
-    font-weight: 800;
-    color: var(--temp);
-    line-height: 1;
-    font-variant-numeric: tabular-nums;
-  }
+    .val-row {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
 
-  .value.hum { color: var(--hum); }
+    .value {
+      font-size: 2.2rem;
+      font-weight: 800;
+      line-height: 1;
+    }
 
-  .unit {
-    font-size: 20px;
-    color: var(--text-muted);
-    font-weight: 600;
-  }
+    .unit {
+      font-size: 1rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
 
-  .icon-box {
-    width: 56px;
-    height: 56px;
-    border-radius: 14px;
-    background: rgba(255, 255, 255, 0.04);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 30px;
-  }
+    .c-temp { color: var(--temp); }
+    .c-hum { color: var(--hum); }
+    .c-press { color: var(--press); }
+    .c-gas { color: var(--gas); }
+    .c-noise { color: var(--noise); }
 
-  .noise-card { display: block; }
+    .avg-day {
+      font-size: 0.8rem;
+      color: var(--muted);
+      padding-top: 8px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
 
-  .noise-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 16px;
-  }
+    .avg-day b { color: var(--text); }
 
-  .noise-title { font-size: 16px; font-weight: 600; }
-  .noise-val { font-size: 18px; font-weight: 700; color: var(--hum); }
+    /* Блок статистики по времени суток */
+    .section-box {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.35);
+    }
 
-  .noise-bar {
-    display: grid;
-    grid-template-columns: repeat(9, 1fr);
-    gap: 8px;
-    height: 52px;
-    align-items: center;
-  }
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
 
-  .block {
-    height: 44px;
-    background: #1c2436;
-    border-radius: 6px;
-    transition: all 0.25s ease;
-  }
+    .section-header h2 {
+      font-size: 1.2rem;
+      font-weight: 600;
+    }
 
-  .block.on { height: 52px; }
-  .green.on  { background: #22c55e; box-shadow: 0 0 14px rgba(34, 197, 94, 0.6); }
-  .orange.on { background: #f59e0b; box-shadow: 0 0 14px rgba(245, 158, 11, 0.6); }
-  .red.on    { background: #ef4444; box-shadow: 0 0 14px rgba(239, 68, 68, 0.6); }
+    .section-header span {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
 
-  .footer-info {
-    margin-top: 14px;
-    display: flex;
-    justify-content: space-between;
-    font-size: 12px;
-    color: var(--text-muted);
-  }
-</style>
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.92rem;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 500;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--card-border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 13px 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      white-space: nowrap;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .period-name {
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .period-time {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 28px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+  </style>
 </head>
 <body>
+  <div class="container">
+    <header>
+      <h1>Метеостанция • Дербент</h1>
+      <div class="status-badge">
+        <span class="dot" id="statusDot"></span>
+        <span id="statusText">Подключение к станции...</span>
+      </div>
+    </header>
 
-<header>
-  <h1>Метеостанция</h1>
-  <div class="status-pill">
-    <span class="dot" id="dot"></span>
-    <span id="status">Загрузка модуля связи...</span>
-  </div>
-</header>
+    <!-- Карточки текущих значений + среднее за сутки -->
+    <div class="grid">
+      <div class="card">
+        <div class="card-title"><span>Температура</span><span>🌡️</span></div>
+        <div class="val-row"><span class="value c-temp" id="temp">--.-</span><span class="unit">°C</span></div>
+        <div class="avg-day">Средняя за день: <b id="dayTemp">--.-</b> °C</div>
+      </div>
 
-<div class="card">
-  <div>
-    <div class="label">Температура воздуха</div>
-    <div class="value-row">
-      <span class="value" id="temp">--.-</span>
-      <span class="unit">°C</span>
+      <div class="card">
+        <div class="card-title"><span>Влажность</span><span>💧</span></div>
+        <div class="val-row"><span class="value c-hum" id="hum">--</span><span class="unit">%</span></div>
+        <div class="avg-day">Средняя за день: <b id="dayHum">--</b> %</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Давление</span><span>🧭</span></div>
+        <div class="val-row"><span class="value c-press" id="press">---</span><span class="unit">мм</span></div>
+        <div class="avg-day">Среднее за день: <b id="dayPress">---</b> мм</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Загрязнение (MQ-135)</span><span>🍃</span></div>
+        <div class="val-row"><span class="value c-gas" id="gas">--</span><span class="unit">%</span></div>
+        <div class="avg-day">Среднее за день: <b id="dayGas">--</b> %</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Уровень шума</span><span>🎙️</span></div>
+        <div class="val-row"><span class="value c-noise" id="noise">--</span><span class="unit">%</span></div>
+        <div class="avg-day">Средний за день: <b id="dayNoise">--</b> %</div>
+      </div>
     </div>
-  </div>
-  <div class="icon-box">🌡️</div>
-</div>
 
-<div class="card">
-  <div>
-    <div class="label">Относительная влажность</div>
-    <div class="value-row">
-      <span class="value hum" id="hum">--.-</span>
-      <span class="unit">%</span>
+    <!-- Таблица средних значений по времени суток -->
+    <div class="section-box">
+      <div class="section-header">
+        <h2>Средние показатели по времени суток</h2>
+        <span>Сброс статистики ежедневно в 00:00 (МСК)</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Время суток</th>
+              <th>Температура</th>
+              <th>Влажность</th>
+              <th>Давление</th>
+              <th>Воздух (газ)</th>
+              <th>Шум</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><div class="period-name">🌅 Утро <span class="period-time">06:00 – 12:00</span></div></td>
+              <td id="m-t">--</td>
+              <td id="m-h">--</td>
+              <td id="m-p">--</td>
+              <td id="m-g">--</td>
+              <td id="m-n">--</td>
+            </tr>
+            <tr>
+              <td><div class="period-name">☀️ День <span class="period-time">12:00 – 18:00</span></div></td>
+              <td id="d-t">--</td>
+              <td id="d-h">--</td>
+              <td id="d-p">--</td>
+              <td id="d-g">--</td>
+              <td id="d-n">--</td>
+            </tr>
+            <tr>
+              <td><div class="period-name">🌇 Вечер <span class="period-time">18:00 – 00:00</span></div></td>
+              <td id="e-t">--</td>
+              <td id="e-h">--</td>
+              <td id="e-p">--</td>
+              <td id="e-g">--</td>
+              <td id="e-n">--</td>
+            </tr>
+            <tr>
+              <td><div class="period-name">🌙 Ночь <span class="period-time">00:00 – 06:00</span></div></td>
+              <td id="n-t">--</td>
+              <td id="n-h">--</td>
+              <td id="n-p">--</td>
+              <td id="n-g">--</td>
+              <td id="n-n">--</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
+
+    <footer>
+      Mega-Ingener • Данные обновляются каждые 5 секунд через облако MQTT
+    </footer>
   </div>
-  <div class="icon-box">💧</div>
-</div>
 
-<div class="card noise-card">
-  <div class="noise-header">
-    <span class="noise-title">Уровень шума</span>
-    <span class="noise-val" id="noise">0%</span>
-  </div>
-  <div class="noise-bar" id="bar"></div>
-  <div class="footer-info">
-    <span id="noise-desc">Тихо</span>
-    <span id="updated">Ожидание данных...</span>
-  </div>
-</div>
+  <script>
+    const TOPIC = "meteo/derbent/Mega-Ingener";
+    const client = mqtt.connect("wss://broker.emqx.io:8084/mqtt");
 
-<script>
-const bar = document.getElementById('bar');
-const blocks = [];
-for (let i = 0; i < 9; i++) {
-  const b = document.createElement('div');
-  b.className = 'block';
-  bar.appendChild(b);
-  blocks.push(b);
-}
+    const statusDot = document.getElementById("statusDot");
+    const statusText = document.getElementById("statusText");
 
-const statusEl = document.getElementById('status');
-const dotEl = document.getElementById('dot');
-
-function setError(msg) {
-  dotEl.className = 'dot err';
-  statusEl.textContent = msg;
-}
-
-function startMqtt() {
-  if (typeof mqtt === 'undefined') {
-    setError('Модуль MQTT не загрузился');
-    return;
-  }
-
-  statusEl.textContent = 'Подключение к broker.emqx.io...';
-  const TOPIC = 'meteo/derbent/Mega-Ingener';
-  const BROKER = 'wss:' + '//broker.emqx.io:8084/mqtt';
-
-  const client = mqtt.connect(BROKER, {
-    clientId: 'web_meteo_' + Math.random().toString(16).substr(2, 8),
-    connectTimeout: 8000
-  });
-
-  client.on('connect', () => {
-    dotEl.className = 'dot online';
-    statusEl.textContent = 'Онлайн • Ожидание пакета (до 10 сек)';
-    client.subscribe(TOPIC);
-  });
-
-  client.on('message', (topic, message) => {
-    try {
-      const d = JSON.parse(message.toString());
-
-      if (d.temp !== undefined && !isNaN(d.temp)) {
-        document.getElementById('temp').textContent = Number(d.temp).toFixed(1);
-      }
-      if (d.hum !== undefined && !isNaN(d.hum)) {
-        document.getElementById('hum').textContent = Number(d.hum).toFixed(1);
-      }
-
-      const n = Number(d.noise) || 0;
-      const noiseEl = document.getElementById('noise');
-      noiseEl.textContent = n + '%';
-
-      const filled = Math.round((n / 100) * 9);
-      let cls = 'green';
-      let desc = 'Тихо';
-      noiseEl.style.color = '#4ade80';
-
-      if (n > 70) {
-        cls = 'red';
-        desc = 'Громко';
-        noiseEl.style.color = '#ef4444';
-      } else if (n > 40) {
-        cls = 'orange';
-        desc = 'Умеренно';
-        noiseEl.style.color = '#f59e0b';
-      }
-
-      document.getElementById('noise-desc').textContent = desc;
-
-      for (let i = 0; i < 9; i++) {
-        blocks[i].className = i < filled ? 'block ' + cls + ' on' : 'block';
-      }
-
-      const now = new Date().toLocaleTimeString('ru-RU');
-      dotEl.className = 'dot online';
-      statusEl.textContent = 'Станция в сети';
-      document.getElementById('updated').textContent = 'Обновлено в ' + now;
-    } catch (e) {
-      setError('Ошибка формата данных');
+    function fmt(val, suffix) {
+      return (val !== null && val !== undefined) ? `${val}${suffix}` : "--";
     }
-  });
 
-  client.on('error', (err) => {
-    setError('Ошибка сети: ' + (err.message || 'нет доступа к брокеру'));
-  });
+    function fillPeriod(prefix, obj) {
+      if (!obj) return;
+      document.getElementById(`${prefix}-t`).textContent = fmt(obj.t, " °C");
+      document.getElementById(`${prefix}-h`).textContent = fmt(obj.h, " %");
+      document.getElementById(`${prefix}-p`).textContent = fmt(obj.p, " мм");
+      document.getElementById(`${prefix}-g`).textContent = fmt(obj.g, " %");
+      document.getElementById(`${prefix}-n`).textContent = fmt(obj.n, " %");
+    }
 
-  client.on('offline', () => {
-    dotEl.className = 'dot';
-    statusEl.textContent = 'Переподключение к облаку...';
-  });
+    client.on("connect", () => {
+      statusText.textContent = "Ожидание данных со станции...";
+      client.subscribe(TOPIC);
+    });
+
+    client.on("message", (topic, message) => {
+      try {
+        const data = JSON.parse(message.toString());
+
+        // Текущие
+        document.getElementById("temp").textContent  = data.temp  !== null ? data.temp.toFixed(1) : "--.-";
+        document.getElementById("hum").textContent   = data.hum   !== null ? data.hum : "--";
+        document.getElementById("press").textContent = data.press !== null ? data.press : "---";
+document.getElementById("gas").textContent   = data.gas   !== null ? data.gas : "--";
+document.getElementById("noise").textContent = data.noise !== null ? data.noise : "--";
+// Среднее за день
+if (data.day) {
+document.getElementById("dayTemp").textContent  = data.day.t !== null ? data.day.t.toFixed(1) : "--.-";
+document.getElementById("dayHum").textContent   = data.day.h !== null ? data.day.h : "--";
+document.getElementById("dayPress").textContent = data.day.p !== null ? data.day.p : "---";
+document.getElementById("dayGas").textContent   = data.day.g !== null ? data.day.g : "--";
+document.getElementById("dayNoise").textContent = data.day.n !== null ? data.day.n : "--";
 }
-
-// Динамическая загрузка библиотеки без длинных ссылок в HTML
-const s = document.createElement('script');
-s.src = 'https:' + '//://unpkg.com';
-s.onload = startMqtt;
-s.onerror = () => {
-  const s2 = document.createElement('script');
-  s2.src = 'https:' + '//cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js';
-  s2.onload = startMqtt;
-  s2.onerror = () => setError('Блокировка загрузки CDN в сети');
-  document.head.appendChild(s2);
-};
-document.head.appendChild(s);
-</script>
-</body>
-</html>
+// По времени суток
+fillPeriod("m", data.morning);
+fillPeriod("d", data.noon);
+fillPeriod("e", data.evening);
+fillPeriod("n", data.night);
+const now = new Date().toLocaleTimeString("ru-RU");
+statusDot.classList.add("online");
+statusText.textContent = Онлайн • Обновлено в ${now};
+} catch (e) {
+console.error("Ошибка разбора JSON:", e);
+}
+});
+client.on("offline", () => {
+statusDot.classList.remove("online");
+statusText.textContent = "Нет связи с брокером";
+});
