@@ -144,7 +144,8 @@
   if (typeof mqtt === "undefined") {
     stTxt.textContent = "Ошибка загрузки MQTT-модуля (проверьте интернет)";
   } else {
-    const client = mqtt.connect("wss://broker.emqx.io:8084/mqtt", { reconnectPeriod: 3000 });
+    const client = mqtt.connect("wss://://hivemq.com", { reconnectPeriod: 3000 });
+
     client.on("connect", () => {
       stTxt.textContent = "Облако подключено • Ждём пакет от ESP32...";
       client.subscribe("meteo/derbent/Mega-Ingener");
