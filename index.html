@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Метеостанция Дербент — Mega-Ingener</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/mqtt/5.10.1/mqtt.min.js"></script>
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
   <style>
     :root {
       --bg: #0b1120;
@@ -133,7 +133,7 @@
     }
 
     .value {
-      font-size: 1.9rem;
+      font-size: 1.95rem;
       font-weight: 800;
       line-height: 1.1;
     }
@@ -252,7 +252,7 @@
       <h1>Метеостанция • Дербент</h1>
       <div class="status-badge">
         <span class="dot" id="statusDot"></span>
-        <span id="statusText">Подключение к облаку...</span>
+        <span id="statusText">Подключение к станции...</span>
       </div>
     </header>
 
@@ -290,7 +290,7 @@
           <div class="val-row"><span class="value c-air" id="airVal">--</span><span class="unit">%</span></div>
           <div class="badge-norm" id="airHint">Ожидание данных</div>
         </div>
-        <div class="avg-day">Среднее за сутки: <b id="dayAir">--</b></div>
+        <div class="avg-day">Среднее за сутки: <b id="dayAir">--</b> %</div>
       </div>
 
       <div class="card">
@@ -299,7 +299,7 @@
           <div class="val-row"><span class="value c-noise" id="noiseVal">--</span><span class="unit">%</span></div>
           <div class="badge-norm" id="noiseHint">Ожидание данных</div>
         </div>
-        <div class="avg-day">Средний за сутки: <b id="dayNoise">--</b></div>
+        <div class="avg-day">Средний за сутки: <b id="dayNoise">--</b> %</div>
       </div>
     </div>
 
@@ -364,7 +364,8 @@
   </div>
 
   <script>
-const TOPIC = "meteo/derbent/Mega-Ingener";
+    const TOPIC = "meteo/derbent/Mega-Ingener";
+const client = mqtt.connect("wss://broker.emqx.io:8084/mqtt");
 const statusDot = document.getElementById("statusDot");
 const statusText = document.getElementById("statusText");
 function describeAir(val) {
@@ -373,23 +374,11 @@ if (val <= 30) return "Чистый воздух (норма)";
 if (val <= 60) return "Умеренно (среднее)";
 return "Высокая загазованность";
 }
-function shortAir(val) {
-if (val === null || val === undefined) return "--";
-if (val <= 30) return "Чистый";
-if (val <= 60) return "Среднее";
-return "Загазовано";
-}
 function describeNoise(val) {
 if (val === null || val === undefined) return "Нет данных";
 if (val <= 35) return "Тихо (норма)";
 if (val <= 65) return "Умеренный фон";
 return "Повышенный шум";
-}
-function shortNoise(val) {
-if (val === null || val === undefined) return "--";
-if (val <= 35) return "Тихо";
-if (val <= 65) return "Умеренно";
-return "Шумно";
 }
 function describePress(p) {
 if (p === null || p === undefined) return "Нет данных";
@@ -418,20 +407,12 @@ if (!obj) return;
 document.getElementById(${prefix}-t).textContent = fmt(obj.t, " °C");
 document.getElementById(${prefix}-h).textContent = fmt(obj.h, " %");
 document.getElementById(${prefix}-p).textContent = fmt(obj.p, " мм");
-document.getElementById(${prefix}-g).textContent = obj.g !== null ? ${obj.g}% (${shortAir(obj.g)}) : "--";
-document.getElementById(${prefix}-n).textContent = obj.n !== null ? ${obj.n}% (${shortNoise(obj.n)}) : "--";
+document.getElementById(${prefix}-g).textContent = fmt(obj.g, " %");
+document.getElementById(${prefix}-n).textContent = fmt(obj.n, " %");
 }
-if (typeof mqtt === "undefined") {
-statusText.textContent = "Не загрузилась библиотека MQTT — обновите страницу";
-} else {
-const client = mqtt.connect("wss://hivemq.com");
 client.on("connect", () => {
-statusText.textContent = "Облако подключено • Ждём данные от ESP32...";
+statusText.textContent = "Ожидание данных со станции...";
 client.subscribe(TOPIC);
-});
-client.on("error", (err) => {
-statusText.textContent = "Ошибка связи с брокером";
-console.error(err);
 });
 client.on("message", (topic, message) => {
 try {
@@ -450,8 +431,8 @@ if (data.day) {
 document.getElementById("dayTemp").textContent  = data.day.t !== null ? data.day.t.toFixed(1) : "--.-";
 document.getElementById("dayHum").textContent   = data.day.h !== null ? data.day.h : "--";
 document.getElementById("dayPress").textContent = data.day.p !== null ? data.day.p : "---";
-document.getElementById("dayAir").textContent   = data.day.g !== null ? ${data.day.g}% (${shortAir(data.day.g)}) : "--";
-document.getElementById("dayNoise").textContent = data.day.n !== null ? ${data.day.n}% (${shortNoise(data.day.n)}) : "--";
+document.getElementById("dayAir").textContent   = data.day.g !== null ? data.day.g : "--";
+document.getElementById("dayNoise").textContent = data.day.n !== null ? data.day.n : "--";
 }
 fillPeriod("m", data.morning);
 fillPeriod("d", data.noon);
@@ -459,13 +440,12 @@ fillPeriod("e", data.evening);
 fillPeriod("n", data.night);
 const now = new Date().toLocaleTimeString("ru-RU");
 statusDot.classList.add("online");
-statusText.textContent = Станция онлайн • Обновлено в ${now};
+statusText.textContent = Онлайн • Обновлено в ${now};
 } catch (e) {
 console.error("Ошибка разбора JSON:", e);
 }
 });
 client.on("offline", () => {
 statusDot.classList.remove("online");
-statusText.textContent = "Нет связи с облаком";
+statusText.textContent = "Нет связи с брокером";
 });
-}
