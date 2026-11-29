@@ -4,35 +4,35 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Метеостанция Дербент — Mega-Ingener</title>
-  <script src="https://unpkg.com"></script>
+  <script src="https://cloudflare.com"></script>
   <style>
-    :root { --bg:#070d19; --card:rgba(17,25,45,.82); --brd:rgba(148,163,184,.16); --txt:#f8fafc; --mut:#94a3b8; }
+    :root { --bg:#070d19; --card:rgba(17,25,45,.85); --brd:rgba(148,163,184,.16); --txt:#f8fafc; --mut:#94a3b8; }
     * { box-sizing:border-box; margin:0; padding:0; }
-    body { font-family:system-ui,-apple-system,sans-serif; background:radial-gradient(circle at top,#172554 0%,var(--bg) 60%); color:var(--txt); min-height:100vh; padding:24px 14px 40px; }
+    body { font-family:system-ui,-apple-system,sans-serif; background:radial-gradient(circle at top,#172554 0%,var(--bg) 60%); color:var(--txt); min-height:100vh; padding:26px 14px 44px; }
     .wrap { max-width:1200px; margin:0 auto; }
-    header { text-align:center; margin-bottom:26px; }
-    .tag { display:inline-block; font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#38bdf8; background:rgba(56,189,248,.12); border:1px solid rgba(56,189,248,.3); padding:4px 12px; border-radius:99px; margin-bottom:8px; }
-    h1 { font-size:2rem; font-weight:800; margin-bottom:10px; }
-    .st { display:inline-flex; align-items:center; gap:8px; background:var(--card); border:1px solid var(--brd); padding:6px 14px; border-radius:99px; font-size:13px; color:var(--mut); }
+    header { text-align:center; margin-bottom:28px; }
+    .tag { display:inline-block; font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#38bdf8; background:rgba(56,189,248,.12); border:1px solid rgba(56,189,248,.3); padding:4px 14px; border-radius:99px; margin-bottom:10px; }
+    h1 { font-size:2.1rem; font-weight:800; margin-bottom:10px; }
+    .st { display:inline-flex; align-items:center; gap:8px; background:var(--card); border:1px solid var(--brd); padding:6px 16px; border-radius:99px; font-size:13px; color:var(--mut); }
     .dot { width:9px; height:9px; border-radius:50%; background:#ef4444; box-shadow:0 0 8px #ef4444; }
     .dot.on { background:#22c55e; box-shadow:0 0 10px #22c55e; }
     .grid { display:grid; grid-template-columns:repeat(5,1fr); gap:14px; margin-bottom:22px; }
     @media(max-width:1050px){ .grid{ grid-template-columns:repeat(3,1fr); } }
     @media(max-width:620px){ .grid{ grid-template-columns:1fr; } }
-    .card { background:var(--card); border:1px solid var(--brd); border-radius:20px; padding:16px; display:flex; flex-direction:column; justify-content:space-between; }
+    .card { background:var(--card); border:1px solid var(--brd); border-radius:20px; padding:16px; display:flex; flex-direction:column; justify-content:space-between; box-shadow:0 12px 24px rgba(0,0,0,.35); }
     .ctop { display:flex; justify-content:space-between; align-items:center; font-size:13px; font-weight:600; color:var(--mut); margin-bottom:8px; }
     .gwrap { position:relative; height:86px; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; margin-bottom:8px; }
     .gsvg { position:absolute; top:0; width:144px; height:80px; overflow:visible; }
     .gbg { fill:none; stroke:rgba(255,255,255,.08); stroke-width:10; stroke-linecap:round; }
     .gfill { fill:none; stroke-width:10; stroke-linecap:round; stroke-dasharray:188.5; stroke-dashoffset:188.5; transition:stroke-dashoffset .6s ease; }
-    .val { position:relative; z-index:2; font-size:1.7rem; font-weight:800; line-height:1; }
+    .val { position:relative; z-index:2; font-size:1.75rem; font-weight:800; line-height:1; }
     .unit { font-size:13px; color:var(--mut); font-weight:600; margin-left:2px; }
     .eq { display:flex; align-items:flex-end; gap:4px; height:26px; margin-bottom:6px; }
     .eq i { display:block; width:5px; height:6px; border-radius:3px; background:rgba(167,139,250,.3); transition:.3s; }
     .chip { text-align:center; font-size:12px; font-weight:600; padding:5px 8px; border-radius:9px; background:rgba(255,255,255,.06); margin-bottom:9px; }
     .avg { font-size:12px; color:var(--mut); padding-top:8px; border-top:1px solid rgba(255,255,255,.07); display:flex; justify-content:space-between; }
     .avg b { color:var(--txt); }
-    .panel { background:var(--card); border:1px solid var(--brd); border-radius:20px; padding:20px; margin-bottom:20px; overflow-x:auto; }
+    .panel { background:var(--card); border:1px solid var(--brd); border-radius:20px; padding:20px; margin-bottom:20px; overflow-x:auto; box-shadow:0 12px 24px rgba(0,0,0,.35); }
     .ph { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px; }
     .ph h2 { font-size:1.1rem; } .ph span { font-size:12px; color:var(--mut); }
     table { width:100%; border-collapse:collapse; font-size:14px; text-align:left; }
@@ -126,6 +126,7 @@
 
 <script>
   const hist = new Array();
+  const stTxt = document.getElementById("stTxt");
   const gauge = (id, v, min, max) => {
     if (v == null) return;
     const pct = Math.max(0, Math.min(1, (v - min) / (max - min)));
@@ -140,27 +141,29 @@
     document.getElementById(p+"-n").textContent = o.n != null ? o.n + " %" : "--";
   };
 
-  const client = mqtt.connect("wss://broker.emqx.io:8084/mqtt");
-  client.on("connect", () => {
-    document.getElementById("stTxt").textContent = "Облако подключено • Ждём ESP32...";
-    client.subscribe("meteo/derbent/Mega-Ingener");
-  });
-
-  client.on("message", (topic, msg) => {
-    const d = JSON.parse(msg.toString());
-    if (d.temp != null) {
-      document.getElementById("t").textContent = Number(d.temp).toFixed(1);
-      gauge("gT", d.temp, -10, 45);
-      document.getElementById("hT").textContent = d.temp < 10 ? "Холодно" : d.temp <= 26 ? "Комфорт (норма)" : "Жарко";
-      hist.push(Number(d.temp));
-      if (hist.length > 40) hist.shift();
-      if (hist.length > 1) {
-        const mn = Math.min.apply(null, hist) - 1, mx = Math.max.apply(null, hist) + 1;
-        const step = 1000 / (hist.length - 1);
-        let path = "";
-        hist.forEach((v, i) => path += (i ? " L " : "M ") + (i*step).toFixed(1) + " " + (110 - ((v-mn)/(mx-mn))*95).toFixed(1));
-        document.getElementById("cLine").setAttribute("d", path);
-Используйте код с осторожностью.
+  if (typeof mqtt === "undefined") {
+    stTxt.textContent = "Ошибка загрузки MQTT-модуля (проверьте интернет)";
+  } else {
+    const client = mqtt.connect("wss://broker.emqx.io:8084/mqtt", { reconnectPeriod: 3000 });
+    client.on("connect", () => {
+      stTxt.textContent = "Облако подключено • Ждём пакет от ESP32...";
+      client.subscribe("meteo/derbent/Mega-Ingener");
+    });
+    client.on("error", () => { stTxt.textContent = "Ошибка соединения с брокером..."; });
+    client.on("message", (topic, msg) => {
+      const d = JSON.parse(msg.toString());
+      if (d.temp != null) {
+        document.getElementById("t").textContent = Number(d.temp).toFixed(1);
+        gauge("gT", d.temp, -10, 45);
+        document.getElementById("hT").textContent = d.temp < 10 ? "Холодно" : d.temp <= 26 ? "Комфорт (норма)" : "Жарко";
+        hist.push(Number(d.temp));
+if (hist.length > 40) hist.shift();
+if (hist.length > 1) {
+const mn = Math.min.apply(null, hist) - 1, mx = Math.max.apply(null, hist) + 1;
+const step = 1000 / (hist.length - 1);
+let path = "";
+hist.forEach((v, i) => path += (i ? " L " : "M ") + (i*step).toFixed(1) + " " + (110 - ((v-mn)/(mx-mn))95).toFixed(1));
+document.getElementById("cLine").setAttribute("d", path);
 document.getElementById("cInfo").textContent = "Мин: " + Math.min.apply(null, hist).toFixed(1) + "°C • Макс: " + Math.max.apply(null, hist).toFixed(1) + "°C";
 }
 }
@@ -183,7 +186,7 @@ if (d.noise != null) {
 document.getElementById("n").textContent = d.noise;
 document.getElementById("hN").textContent = d.noise <= 35 ? "Тихо (норма)" : d.noise <= 65 ? "Умеренно" : "Шумно";
 document.querySelectorAll("#eq i").forEach((b, i) => {
-const h = Math.max(5, Math.round((d.noise / 100) * 26 * (0.4 + ((i*3)%7)*0.1)));
+const h = Math.max(5, Math.round((d.noise / 100) * 26 * (0.4 + ((i3)%7)*0.1)));
 b.style.height = h + "px";
 b.style.background = d.noise > 65 ? "#f87171" : d.noise > 35 ? "#fbbf24" : "#a78bfa";
 });
@@ -197,5 +200,6 @@ document.getElementById("dN").textContent = d.day.n != null ? d.day.n + " %" : "
 }
 fillRow("m", d.morning); fillRow("d", d.noon); fillRow("e", d.evening); fillRow("n", d.night);
 document.getElementById("dot").classList.add("on");
-document.getElementById("stTxt").textContent = "Станция онлайн • " + new Date().toLocaleTimeString("ru-RU");
+stTxt.textContent = "Станция онлайн • " + new Date().toLocaleTimeString("ru-RU");
 });
+}
