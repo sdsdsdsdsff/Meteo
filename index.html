@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Метеостанция Дербент — Mega-Ingener</title>
-  <script src="https://cloudflare.com"></script>
+  <script src="https://unpkg.com"></script>
   <style>
     :root { --bg:#070d19; --card:rgba(17,25,45,.85); --brd:rgba(148,163,184,.16); --txt:#f8fafc; --mut:#94a3b8; }
     * { box-sizing:border-box; margin:0; padding:0; }
@@ -47,7 +47,7 @@
   <header>
     <div class="tag">Проект Mega-Ingener</div>
     <h1>Метеостанция • Дербент</h1>
-    <div class="st"><span class="dot" id="dot"></span><span id="stTxt">Подключение к облаку...</span></div>
+    <div class="st"><span class="dot" id="dot"></span><span id="stTxt">Подключение к HiveMQ...</span></div>
   </header>
 
   <div class="grid">
@@ -142,22 +142,26 @@
   };
 
   if (typeof mqtt === "undefined") {
-    stTxt.textContent = "Ошибка загрузки MQTT-модуля (проверьте интернет)";
+    stTxt.textContent = "Скрипт MQTT не загрузился (проверьте интернет)";
   } else {
-    const client = mqtt.connect("wss://://hivemq.com", { reconnectPeriod: 3000 });
-
+    const client = mqtt.connect("wss://://hivemq.com", {
+      protocolVersion: 4,
+      reconnectPeriod: 3000
+    });
     client.on("connect", () => {
-      stTxt.textContent = "Облако подключено • Ждём пакет от ESP32...";
+      stTxt.textContent = "HiveMQ подключен • Ждём пакет от ESP32...";
       client.subscribe("meteo/derbent/Mega-Ingener");
     });
-    client.on("error", () => { stTxt.textContent = "Ошибка соединения с брокером..."; });
+    client.on("error", (e) => {
+      stTxt.textContent = "Ошибка HiveMQ: " + (e ? e.message : "нет ответа");
+    });
     client.on("message", (topic, msg) => {
       const d = JSON.parse(msg.toString());
       if (d.temp != null) {
         document.getElementById("t").textContent = Number(d.temp).toFixed(1);
         gauge("gT", d.temp, -10, 45);
         document.getElementById("hT").textContent = d.temp < 10 ? "Холодно" : d.temp <= 26 ? "Комфорт (норма)" : "Жарко";
-        hist.push(Number(d.temp));
+hist.push(Number(d.temp));
 if (hist.length > 40) hist.shift();
 if (hist.length > 1) {
 const mn = Math.min.apply(null, hist) - 1, mx = Math.max.apply(null, hist) + 1;
