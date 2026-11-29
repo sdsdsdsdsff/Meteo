@@ -4,18 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Метеостанция Дербент — Mega-Ingener</title>
-  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
   <style>
     :root {
-      --bg: #0b1120;
-      --card: #131c31;
-      --card-border: #1e293b;
+      --bg: #070d19;
+      --surface: rgba(17, 25, 45, 0.78);
+      --border: rgba(148, 163, 184, 0.14);
       --text: #f8fafc;
       --muted: #94a3b8;
       --temp: #fbbf24;
       --hum: #34d399;
-      --press: #60a5fa;
-      --air: #38bdf8;
+      --press: #38bdf8;
+      --air: #2dd4bf;
       --noise: #a78bfa;
     }
 
@@ -23,50 +22,61 @@
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top, #172554 0%, var(--bg) 55%);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.16), transparent 35%),
+        radial-gradient(circle at 85% 15%, rgba(167, 139, 250, 0.14), transparent 35%),
+        radial-gradient(circle at 50% 90%, rgba(52, 211, 153, 0.08), transparent 45%);
       color: var(--text);
       min-height: 100vh;
-      padding: 24px 16px 48px;
+      padding: 28px 16px 52px;
     }
 
-    .container {
-      max-width: 1220px;
-      margin: 0 auto;
-    }
+    .container { max-width: 1240px; margin: 0 auto; }
 
     header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
       text-align: center;
-      margin-bottom: 28px;
+      margin-bottom: 30px;
     }
 
-    .brand-tag {
-      display: inline-block;
-      font-size: 0.78rem;
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
       font-weight: 700;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.1em;
       text-transform: uppercase;
       color: #38bdf8;
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      padding: 4px 12px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      padding: 5px 14px;
       border-radius: 999px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.15);
     }
 
     header h1 {
-      font-size: 2rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      margin-bottom: 10px;
+      font-size: 2.2rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      background: linear-gradient(135deg, #ffffff 30%, #93c5fd 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 12px;
     }
 
     .status-badge {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      background: rgba(15, 23, 42, 0.8);
-      border: 1px solid var(--card-border);
-      padding: 6px 14px;
+      gap: 9px;
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      padding: 7px 16px;
       border-radius: 999px;
       font-size: 0.85rem;
       color: var(--muted);
@@ -77,129 +87,205 @@
       height: 9px;
       border-radius: 50%;
       background: #ef4444;
-      box-shadow: 0 0 8px #ef4444;
+      box-shadow: 0 0 10px #ef4444;
     }
 
     .dot.online {
       background: #22c55e;
-      box-shadow: 0 0 10px #22c55e;
+      box-shadow: 0 0 12px #22c55e;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.25); opacity: 0.75; }
     }
 
     .grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: 14px;
-      margin-bottom: 28px;
+      gap: 16px;
+      margin-bottom: 24px;
     }
 
-    @media (max-width: 1024px) {
-      .grid { grid-template-columns: repeat(3, 1fr); }
-    }
-
-    @media (max-width: 640px) {
-      .grid { grid-template-columns: repeat(1, 1fr); }
-    }
+    @media (max-width: 1100px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 640px)  { .grid { grid-template-columns: repeat(1, 1fr); } }
 
     .card {
-      background: var(--card);
-      border: 1px solid var(--card-border);
-      border-radius: 18px;
-      padding: 16px;
-      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.35);
+      position: relative;
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 14px 30px -10px rgba(0, 0, 0, 0.5);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      transition: transform 0.2s ease;
+      overflow: hidden;
+      transition: transform 0.25s ease, border-color 0.25s ease;
     }
 
-    .card:hover { transform: translateY(-2px); }
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
 
-    .card-title {
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-bottom: 12px;
+    .card-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 6px;
+      margin-bottom: 10px;
     }
 
-    .val-row {
+    .card-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .icon-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
       display: flex;
-      align-items: baseline;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 6px;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .gauge-wrap {
+      position: relative;
+      width: 100%;
+      height: 92px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      margin: 4px 0 8px;
+    }
+
+    .gauge-svg {
+      position: absolute;
+      top: 0;
+      width: 150px;
+      height: 85px;
+      overflow: visible;
+    }
+
+    .gauge-bg {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.08);
+      stroke-width: 10;
+      stroke-linecap: round;
+    }
+
+    .gauge-fill {
+      fill: none;
+      stroke-width: 10;
+      stroke-linecap: round;
+      stroke-dasharray: 188.5;
+      stroke-dashoffset: 188.5;
+      transition: stroke-dashoffset 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .gauge-center {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      line-height: 1;
+      margin-bottom: 2px;
     }
 
     .value {
-      font-size: 1.95rem;
+      font-size: 1.75rem;
       font-weight: 800;
-      line-height: 1.1;
+      letter-spacing: -0.02em;
     }
 
     .unit {
-      font-size: 0.88rem;
+      font-size: 0.8rem;
       color: var(--muted);
       font-weight: 600;
+      margin-left: 2px;
     }
 
-    .badge-norm {
-      display: inline-block;
+    .eq-box {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 4px;
+      height: 26px;
+      margin-bottom: 6px;
+    }
+
+    .eq-bar {
+      width: 5px;
+      height: 6px;
+      border-radius: 3px;
+      background: rgba(167, 139, 250, 0.25);
+      transition: height 0.35s ease, background 0.35s ease;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
       font-size: 0.78rem;
       font-weight: 600;
-      padding: 3px 9px;
-      border-radius: 8px;
-      background: rgba(255, 255, 255, 0.07);
+      padding: 5px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
       color: #e2e8f0;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
-    .c-temp { color: var(--temp); }
-    .c-hum { color: var(--hum); }
-    .c-press { color: var(--press); }
-    .c-air { color: var(--air); }
-    .c-noise { color: var(--noise); }
+    .chip-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
 
     .avg-day {
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       color: var(--muted);
-      padding-top: 10px;
-      border-top: 1px solid rgba(255,255,255,0.06);
+      padding-top: 9px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      display: flex;
+      justify-content: space-between;
     }
 
     .avg-day b { color: var(--text); }
 
-    .section-box {
-      background: var(--card);
-      border: 1px solid var(--card-border);
-      border-radius: 20px;
+    .panel {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
       padding: 22px;
-      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 14px 30px -10px rgba(0, 0, 0, 0.5);
+      margin-bottom: 24px;
     }
 
-    .section-header {
+    .panel-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
-    .section-header h2 {
-      font-size: 1.15rem;
-      font-weight: 600;
-    }
+    .panel-header h2 { font-size: 1.15rem; font-weight: 700; }
+    .panel-header span { font-size: 0.82rem; color: var(--muted); }
 
-    .section-header span {
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
+    .chart-container { width: 100%; height: 150px; position: relative; }
+    .chart-svg { width: 100%; height: 100%; overflow: visible; }
 
-    .table-wrap {
-      overflow-x: auto;
-    }
+    .table-wrap { overflow-x: auto; }
 
     table {
       width: 100%;
@@ -210,18 +296,22 @@
 
     th {
       color: var(--muted);
-      font-weight: 500;
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--card-border);
+      font-weight: 600;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
       white-space: nowrap;
     }
 
     td {
-      padding: 13px 12px;
-      border-bottom: 1px solid rgba(255,255,255,0.04);
+      padding: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
       white-space: nowrap;
     }
 
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
     tr:last-child td { border-bottom: none; }
 
     .period-name {
@@ -239,7 +329,7 @@
 
     footer {
       text-align: center;
-      margin-top: 28px;
+      margin-top: 24px;
       font-size: 0.82rem;
       color: var(--muted);
     }
@@ -248,156 +338,198 @@
 <body>
   <div class="container">
     <header>
-      <div class="brand-tag">Проект Mega-Ingener</div>
+      <div class="brand-pill">⚡ Проект Mega-Ingener</div>
       <h1>Метеостанция • Дербент</h1>
       <div class="status-badge">
         <span class="dot" id="statusDot"></span>
-        <span id="statusText">Подключение к станции...</span>
+        <span id="statusText">Загрузка модуля связи...</span>
       </div>
     </header>
 
     <div class="grid">
       <div class="card">
-        <div>
-          <div class="card-title"><span>Температура</span><span>🌡️</span></div>
-          <div class="val-row"><span class="value c-temp" id="temp">--.-</span><span class="unit">°C</span></div>
-          <div class="badge-norm" id="tempHint">Ожидание данных</div>
+        <div class="card-top">
+          <span class="card-label">Температура</span>
+          <div class="icon-circle" style="color: var(--temp);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>
+          </div>
         </div>
-        <div class="avg-day">Средняя за сутки: <b id="dayTemp">--.-</b> °C</div>
+        <div class="gauge-wrap">
+          <svg class="gauge-svg" viewBox="0 0 150 85">
+            <path class="gauge-bg" d="M 15 75 A 60 60 0 0 1 135 75" />
+            <path class="gauge-fill" id="gTemp" stroke="#fbbf24" d="M 15 75 A 60 60 0 0 1 135 75" />
+          </svg>
+          <div class="gauge-center">
+            <span class="value" style="color: var(--temp);" id="temp">--.-</span><span class="unit">°C</span>
+          </div>
+        </div>
+        <div class="status-chip"><span class="chip-dot" id="dotTemp" style="background:#94a3b8;"></span><span id="tempHint">Ожидание</span></div>
+        <div class="avg-day"><span>За сутки:</span><b id="dayTemp">--.- °C</b></div>
       </div>
 
       <div class="card">
-        <div>
-          <div class="card-title"><span>Влажность</span><span>💧</span></div>
-          <div class="val-row"><span class="value c-hum" id="hum">--</span><span class="unit">%</span></div>
-          <div class="badge-norm" id="humHint">Ожидание данных</div>
-        </div>
-        <div class="avg-day">Средняя за сутки: <b id="dayHum">--</b> %</div>
-      </div>
+        <div class="card-top">
+Влажность
 
-      <div class="card">
-        <div>
-          <div class="card-title"><span>Давление</span><span>🧭</span></div>
-          <div class="val-row"><span class="value c-press" id="press">---</span><span class="unit">мм рт. ст.</span></div>
-          <div class="badge-norm" id="pressHint">Ожидание данных</div>
-        </div>
-        <div class="avg-day">Среднее за сутки: <b id="dayPress">---</b> мм</div>
-      </div>
 
-      <div class="card">
-        <div>
-          <div class="card-title"><span>Качество воздуха</span><span>🍃</span></div>
-          <div class="val-row"><span class="value c-air" id="airVal">--</span><span class="unit">%</span></div>
-          <div class="badge-norm" id="airHint">Ожидание данных</div>
-        </div>
-        <div class="avg-day">Среднее за сутки: <b id="dayAir">--</b> %</div>
-      </div>
 
-      <div class="card">
-        <div>
-          <div class="card-title"><span>Уровень шума</span><span>🎙️</span></div>
-          <div class="val-row"><span class="value c-noise" id="noiseVal">--</span><span class="unit">%</span></div>
-          <div class="badge-norm" id="noiseHint">Ожидание данных</div>
-        </div>
-        <div class="avg-day">Средний за сутки: <b id="dayNoise">--</b> %</div>
-      </div>
-    </div>
 
-    <div class="section-box">
-      <div class="section-header">
-        <h2>Средние показатели по времени суток</h2>
-        <span>Обнуление статистики в 00:00 (МСК)</span>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Время суток</th>
-              <th>Температура</th>
-              <th>Влажность</th>
-              <th>Давление</th>
-              <th>Качество воздуха</th>
-              <th>Шум</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><div class="period-name">🌅 Утро <span class="period-time">06:00 – 12:00</span></div></td>
-              <td id="m-t">--</td>
-              <td id="m-h">--</td>
-              <td id="m-p">--</td>
-              <td id="m-g">--</td>
-              <td id="m-n">--</td>
-            </tr>
-            <tr>
-              <td><div class="period-name">☀️ День <span class="period-time">12:00 – 18:00</span></div></td>
-              <td id="d-t">--</td>
-              <td id="d-h">--</td>
-              <td id="d-p">--</td>
-              <td id="d-g">--</td>
-              <td id="d-n">--</td>
-            </tr>
-            <tr>
-              <td><div class="period-name">🌇 Вечер <span class="period-time">18:00 – 00:00</span></div></td>
-              <td id="e-t">--</td>
-              <td id="e-h">--</td>
-              <td id="e-p">--</td>
-              <td id="e-g">--</td>
-              <td id="e-n">--</td>
-            </tr>
-            <tr>
-              <td><div class="period-name">🌙 Ночь <span class="period-time">00:00 – 06:00</span></div></td>
-              <td id="n-t">--</td>
-              <td id="n-h">--</td>
-              <td id="n-p">--</td>
-              <td id="n-g">--</td>
-              <td id="n-n">--</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
 
-    <footer>
-      Mega-Ingener • Метеостанция г. Дербент • Обновление каждые 5 секунд
-    </footer>
-  </div>
 
-  <script>
-    const TOPIC = "meteo/derbent/Mega-Ingener";
-const client = mqtt.connect("wss://broker.emqx.io:8084/mqtt");
+
+
+
+
+--%
+
+
+Ожидание
+За сутки:-- %
+Давление
+
+
+
+
+
+
+
+
+
+
+---мм
+
+
+Ожидание
+За сутки:--- мм
+Воздух (MQ-135)
+
+
+
+
+
+
+
+
+
+
+--%
+
+
+Ожидание
+За сутки:-- %
+Шум (MAX9814)
+
+
+
+
+
+
+
+
+
+
+
+
+--%
+
+
+Ожидание
+За сутки:-- %
+
+📈 График температуры в реальном времени
+Накопление точек каждые 5 секунд
+
+
+
+
+
+
+
+
+
+
+
+
+
+🕒 Средние показатели по времени суток
+Автоматическое обнуление в 00:00 (МСК)
+
+
+Время суток	Температура	Влажность	Давление	Воздух (примеси)	Уровень шума
+	--	--	--	--	--
+	--	--	--	--	--
+	--	--	--	--	--
+	--	--	--	--	--
+
+Mega-Ingener • Метеостанция г. Дербент • Прямой поток телеметрии MQTT
+
 const statusDot = document.getElementById("statusDot");
 const statusText = document.getElementById("statusText");
-function describeAir(val) {
-if (val === null || val === undefined) return "Нет данных";
-if (val <= 30) return "Чистый воздух (норма)";
-if (val <= 60) return "Умеренно (среднее)";
-return "Высокая загазованность";
+const tempHistory = [];
+function loadScript(src) {
+return new Promise((resolve, reject) => {
+const s = document.createElement("script");
+s.src = src;
+s.onload = resolve;
+s.onerror = reject;
+document.head.appendChild(s);
+});
 }
-function describeNoise(val) {
-if (val === null || val === undefined) return "Нет данных";
-if (val <= 35) return "Тихо (норма)";
-if (val <= 65) return "Умеренный фон";
-return "Повышенный шум";
+async function ensureMqttLibrary() {
+const cdns = [
+"unpkg.com",
+"cloudflare.com",
+"jsdelivr.net"
+];
+for (const url of cdns) {
+if (window.mqtt) return true;
+try {
+await loadScript(url);
+if (window.mqtt) return true;
+} catch (e) {}
 }
-function describePress(p) {
-if (p === null || p === undefined) return "Нет данных";
-if (p < 750) return "Пониженное давление";
-if (p > 768) return "Повышенное давление";
-return "Атмосферная норма";
+return false;
 }
-function describeHum(h) {
-if (h === null || h === undefined) return "Нет данных";
-if (h < 35) return "Сухой воздух";
-if (h > 70) return "Повышенная влажность";
-return "Комфортная норма";
+function setGauge(id, val, min, max) {
+const el = document.getElementById(id);
+if (!el || val === null || val === undefined || isNaN(val)) return;
+const pct = Math.max(0, Math.min(1, (val - min) / (max - min)));
+el.style.strokeDashoffset = 188.5 * (1 - pct);
 }
-function describeTemp(t) {
-if (t === null || t === undefined) return "Нет данных";
-if (t < 5) return "Холодно";
-if (t < 18) return "Прохладно";
-if (t <= 26) return "Комфортная норма";
-return "Жарко";
+function setChip(textId, dotId, label, color) {
+document.getElementById(textId).textContent = label;
+document.getElementById(dotId).style.background = color;
+}
+function updateEqualizer(level) {
+const bars = document.querySelectorAll(".eq-bar");
+const weights = [0.4, 0.7, 0.9, 1.0, 0.75, 0.95, 0.85, 0.65, 0.9, 0.7, 0.5, 0.35];
+const color = level > 65 ? "#f87171" : level > 35 ? "#fbbf24" : "#a78bfa";
+bars.forEach((bar, i) => {
+const w = weights[i % weights.length];
+const h = Math.max(5, Math.round((level / 100) * 26 * w));
+bar.style.height = ${h}px;
+bar.style.background = level > 3 ? color : "rgba(167, 139, 250, 0.25)";
+});
+}
+function drawChart(val) {
+if (val === null || val === undefined || isNaN(val)) return;
+tempHistory.push(val);
+if (tempHistory.length > 40) tempHistory.shift();
+const line = document.getElementById("chartLine");
+const area = document.getElementById("chartArea");
+if (tempHistory.length < 2) return;
+const min = Math.min(...tempHistory) - 1;
+const max = Math.max(...tempHistory) + 1;
+const stepX = 1000 / (tempHistory.length - 1);
+let dLine = "";
+tempHistory.forEach((v, idx) => {
+const x = (idx * stepX).toFixed(1);
+const y = (125 - ((v - min) / (max - min)) * 105).toFixed(1);
+dLine += (idx === 0 ? M ${x} ${y} :  L ${x} ${y});
+});
+line.setAttribute("d", dLine);
+area.setAttribute("d", ${dLine} L 1000 140 L 0 140 Z);
+document.getElementById("chartInfo").textContent = Мин: ${Math.min(...tempHistory).toFixed(1)}°C • Макс: ${Math.max(...tempHistory).toFixed(1)}°C;
 }
 function fmt(val, suffix) {
 return (val !== null && val !== undefined) ? ${val}${suffix} : "--";
@@ -410,29 +542,49 @@ document.getElementById(${prefix}-p).textContent = fmt(obj.p, " мм");
 document.getElementById(${prefix}-g).textContent = fmt(obj.g, " %");
 document.getElementById(${prefix}-n).textContent = fmt(obj.n, " %");
 }
-client.on("connect", () => {
-statusText.textContent = "Ожидание данных со станции...";
-client.subscribe(TOPIC);
-});
-client.on("message", (topic, message) => {
-try {
-const data = JSON.parse(message.toString());
-document.getElementById("temp").textContent  = data.temp !== null ? data.temp.toFixed(1) : "--.-";
-document.getElementById("tempHint").textContent = describeTemp(data.temp);
-document.getElementById("hum").textContent   = data.hum !== null ? data.hum : "--";
-document.getElementById("humHint").textContent = describeHum(data.hum);
+function applyData(data) {
+document.getElementById("temp").textContent = data.temp !== null ? Number(data.temp).toFixed(1) : "--.-";
+setGauge("gTemp", data.temp, -10, 45);
+if (data.temp !== null) {
+if (data.temp < 10) setChip("tempHint", "dotTemp", "Холодно", "#38bdf8");
+else if (data.temp <= 26) setChip("tempHint", "dotTemp", "Комфорт (норма)", "#34d399");
+else setChip("tempHint", "dotTemp", "Жарко", "#fbbf24");
+drawChart(Number(data.temp));
+}
+document.getElementById("hum").textContent = data.hum !== null ? data.hum : "--";
+setGauge("gHum", data.hum, 0, 100);
+if (data.hum !== null) {
+if (data.hum < 35) setChip("humHint", "dotHum", "Сухой воздух", "#fbbf24");
+else if (data.hum <= 70) setChip("humHint", "dotHum", "Норма влажности", "#34d399");
+else setChip("humHint", "dotHum", "Сыро / влажно", "#38bdf8");
+}
 document.getElementById("press").textContent = data.press !== null ? data.press : "---";
-document.getElementById("pressHint").textContent = describePress(data.press);
-document.getElementById("airVal").textContent  = data.gas !== null ? data.gas : "--";
-document.getElementById("airHint").textContent = describeAir(data.gas);
-document.getElementById("noiseVal").textContent  = data.noise !== null ? data.noise : "--";
-document.getElementById("noiseHint").textContent = describeNoise(data.noise);
+setGauge("gPress", data.press, 720, 790);
+if (data.press !== null) {
+if (data.press < 750) setChip("pressHint", "dotPress", "Пониженное", "#fbbf24");
+else if (data.press <= 768) setChip("pressHint", "dotPress", "Норма давления", "#34d399");
+else setChip("pressHint", "dotPress", "Повышенное", "#38bdf8");
+}
+document.getElementById("airVal").textContent = data.gas !== null ? data.gas : "--";
+setGauge("gAir", data.gas, 0, 100);
+if (data.gas !== null) {
+if (data.gas <= 30) setChip("airHint", "dotAir", "Чистый (норма)", "#34d399");
+else if (data.gas <= 60) setChip("airHint", "dotAir", "Среднее качество", "#fbbf24");
+else setChip("airHint", "dotAir", "Загазовано", "#f87171");
+}
+document.getElementById("noiseVal").textContent = data.noise !== null ? data.noise : "--";
+updateEqualizer(data.noise || 0);
+if (data.noise !== null) {
+if (data.noise <= 35) setChip("noiseHint", "dotNoise", "Тихо (норма)", "#34d399");
+else if (data.noise <= 65) setChip("noiseHint", "dotNoise", "Умеренный шум", "#fbbf24");
+else setChip("noiseHint", "dotNoise", "Шумно", "#f87171");
+}
 if (data.day) {
-document.getElementById("dayTemp").textContent  = data.day.t !== null ? data.day.t.toFixed(1) : "--.-";
-document.getElementById("dayHum").textContent   = data.day.h !== null ? data.day.h : "--";
-document.getElementById("dayPress").textContent = data.day.p !== null ? data.day.p : "---";
-document.getElementById("dayAir").textContent   = data.day.g !== null ? data.day.g : "--";
-document.getElementById("dayNoise").textContent = data.day.n !== null ? data.day.n : "--";
+document.getElementById("dayTemp").textContent  = data.day.t !== null ? ${Number(data.day.t).toFixed(1)} °C : "--.- °C";
+document.getElementById("dayHum").textContent   = data.day.h !== null ? ${data.day.h} % : "-- %";
+document.getElementById("dayPress").textContent = data.day.p !== null ? ${data.day.p} мм : "--- мм";
+document.getElementById("dayAir").textContent   = data.day.g !== null ? ${data.day.g} % : "-- %";
+document.getElementById("dayNoise").textContent = data.day.n !== null ? ${data.day.n} % : "-- %";
 }
 fillPeriod("m", data.morning);
 fillPeriod("d", data.noon);
@@ -441,11 +593,37 @@ fillPeriod("n", data.night);
 const now = new Date().toLocaleTimeString("ru-RU");
 statusDot.classList.add("online");
 statusText.textContent = Онлайн • Обновлено в ${now};
-} catch (e) {
-console.error("Ошибка разбора JSON:", e);
 }
+async function startDashboard() {
+const ok = await ensureMqttLibrary();
+if (!ok) {
+statusText.textContent = "Не удалось загрузить библиотеку MQTT (проверьте интернет или VPN)";
+return;
+}
+statusText.textContent = "Подключение к облаку EMQX...";
+const TOPIC = "meteo/derbent/Mega-Ingener";
+const client = window.mqtt.connect("wss://broker.emqx.io:8084/mqtt", {
+reconnectPeriod: 3000,
+connectTimeout: 8000
+});
+client.on("connect", () => {
+statusText.textContent = "Облако подключено • Ждём пакет от ESP32...";
+client.subscribe(TOPIC);
+});
+client.on("message", (topic, message) => {
+try {
+const data = JSON.parse(message.toString());
+applyData(data);
+} catch (e) {
+console.error("Ошибка JSON:", e);
+}
+});
+client.on("error", (err) => {
+statusText.textContent = "Ошибка связи с брокером — переподключение...";
 });
 client.on("offline", () => {
 statusDot.classList.remove("online");
-statusText.textContent = "Нет связи с брокером";
+statusText.textContent = "Связь потеряна — повторное подключение...";
 });
+}
+startDashboard();
