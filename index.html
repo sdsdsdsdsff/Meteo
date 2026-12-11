@@ -131,7 +131,7 @@
         <div class="info">
           <div class="name">Температура</div>
           <div class="val"><span id="temp">—</span><span class="unit">°C</span></div>
-          <div class="sub">DHT22</div>
+          <div class="sub" id="temp-state">Ожидание данных</div>
         </div>
       </div>
       <div class="frame c-hum">
@@ -139,7 +139,7 @@
         <div class="info">
           <div class="name">Влажность</div>
           <div class="val"><span id="hum">—</span><span class="unit">%</span></div>
-          <div class="sub">Относительная</div>
+          <div class="sub" id="hum-state">Относительная</div>
         </div>
       </div>
       <div class="frame c-press">
@@ -147,7 +147,7 @@
         <div class="info">
           <div class="name">Давление</div>
           <div class="val"><span id="press">—</span><span class="unit">мм рт. ст.</span></div>
-          <div class="sub">BMP180</div>
+          <div class="sub" id="press-state">Атмосферное</div>
         </div>
       </div>
       <div class="frame c-noise">
@@ -155,15 +155,15 @@
         <div class="info">
           <div class="name">Шум</div>
           <div class="val"><span id="noise">—</span><span class="unit">дБ</span></div>
-          <div class="sub">MAX9814</div>
+          <div class="sub" id="noise-state">Окружающий фон</div>
         </div>
       </div>
       <div class="frame c-gas">
         <div class="ico-box">💨</div>
         <div class="info">
-          <div class="name">Газ (MQ-135)</div>
+          <div class="name">Газ</div>
           <div class="val"><span id="gas">—</span><span class="unit">АЦП</span></div>
-          <div class="sub" id="gas-state">Сырой сигнал 0–4095</div>
+          <div class="sub" id="gas-state">Чистота воздуха</div>
         </div>
       </div>
       <div class="frame c-avg">
@@ -171,7 +171,7 @@
         <div class="info">
           <div class="name">Средняя за 24 ч</div>
           <div class="val"><span id="avg24">—</span><span class="unit">°C</span></div>
-          <div class="sub">Сброс в 00:00</div>
+          <div class="sub" id="avg-state">Сводка за сутки</div>
         </div>
       </div>
     </section>
@@ -204,14 +204,49 @@
       const h = s.h != null ? s.h + " %" : "—";
       document.getElementById(id).textContent = t + " · " + h;
     }
+    function describeTemp(t) {
+      if (typeof t !== "number" || Number.isNaN(t)) return;
+      if (t < 10) return "Холодно";
+      if (t < 18) return "Прохладно";
+      if (t <= 25) return "Комфортно";
+      if (t <= 28) return "Тепло";
+      return "Жарковато";
+    }
+    function describeHum(h) {
+      if (typeof h !== "number" || Number.isNaN(h)) return;
+      if (h < 30) return "Сухой воздух";
+      if (h <= 60) return "В норме";
+      if (h <= 75) return "Влажновато";
+      return "Сыро";
+    }
+    function describePress(p) {
+      if (typeof p !== "number" || Number.isNaN(p)) return;
+      if (p < 750) return "Пониженное";
+      if (p <= 768) return "В норме для берега";
+      return "Повышенное";
+    }
+    function describeNoise(n) {
+      if (typeof n !== "number" || Number.isNaN(n)) return;
+      if (n < 38) return "Очень тихо";
+      if (n < 52) return "Спокойный фон";
+      if (n < 68) return "Оживлённо";
+      return "Шумно";
+    }
+    function describeAvg(avg, cur) {
+      if (typeof avg !== "number" || Number.isNaN(avg)) return;
+      if (typeof cur !== "number" || Number.isNaN(cur)) return "За текущие сутки";
+      const diff = cur - avg;
+      if (Math.abs(diff) < 0.7) return "Ровно без перепадов";
+      return diff > 0 ? "Сейчас теплее среднего" : "Сейчас свежее среднего";
+    }
     function gasLabel(raw) {
       if (typeof raw !== "number" || Number.isNaN(raw)) return;
       put("gas", raw);
       const el = document.getElementById("gas-state");
-      if (raw >= 4050) el.textContent = "Потолок АЦП — нужен делитель";
-      else if (raw < 900) el.textContent = "Низкий фон (0–4095)";
-      else if (raw < 1800) el.textContent = "Повышен относительно фона";
-      else el.textContent = "Высокий сигнал — проверь воздух";
+      if (raw >= 4050) el.textContent = "Зашкал — нужен делитель";
+      else if (raw < 280) el.textContent = "Чистый воздух";
+      else if (raw < 500) el.textContent = "Есть примеси";
+      else el.textContent = "Пора проветрить";
     }
     function loadScript(src) {
       return new Promise(function (res, rej) {
@@ -235,43 +270,45 @@
         return;
       }
       const c = window.mqtt.connect(BROKER, {
-        clientId: "web-" + Math.random().toString(16).slice(2, 10),
-        reconnectPeriod: 4000
-      });
-      c.on("connect", function () {
-        statusEl.textContent = "В сети";
-        dotEl.className = "dot ok";
-        c.subscribe(TOPIC);
-      });
-      c.on("reconnect", function () {
-        statusEl.textContent = "Переподключение…";
-        dotEl.className = "dot";
-      });
-      c.on("error", function () {
-        statusEl.textContent = "Ошибка связи";
-        dotEl.className = "dot err";
-      });
-      c.on("message", function (topic, payload) {
-        try {
-          const d = JSON.parse(payload.toString());
-          put("temp", d.temp);
-          put("hum", d.hum);
-          put("press", d.press);
-          put("noise", d.noise);
-          put("avg24", d.avg24_temp);
-          gasLabel(d.gas);
-          putSlot("m", d.morning);
-          putSlot("d", d.day);
-          putSlot("e", d.evening);
-          putSlot("n", d.night);
-          document.getElementById("updated").textContent =
-            new Date().toLocaleTimeString("ru-RU");
-        } catch (e) {
-          console.error(e);
-        }
-      });
-    }
-    start();
-  </script>
-</body>
-</html>
+clientId: "web-" + Math.random().toString(16).slice(2, 10),
+reconnectPeriod: 4000
+});
+c.on("connect", function () {
+statusEl.textContent = "В сети";
+dotEl.className = "dot ok";
+c.subscribe(TOPIC);
+});
+c.on("reconnect", function () {
+statusEl.textContent = "Переподключение…";
+dotEl.className = "dot";
+});
+c.on("error", function () {
+statusEl.textContent = "Ошибка связи";
+dotEl.className = "dot err";
+});
+c.on("message", function (topic, payload) {
+try {
+const d = JSON.parse(payload.toString());
+put("temp", d.temp);
+put("hum", d.hum);
+put("press", d.press);
+put("noise", d.noise);
+put("avg24", d.avg24_temp);
+put("temp-state", describeTemp(d.temp));
+put("hum-state", describeHum(d.hum));
+put("press-state", describePress(d.press));
+put("noise-state", describeNoise(d.noise));
+put("avg-state", describeAvg(d.avg24_temp, d.temp));
+gasLabel(d.gas);
+putSlot("m", d.morning);
+putSlot("d", d.day);
+putSlot("e", d.evening);
+putSlot("n", d.night);
+document.getElementById("updated").textContent =
+new Date().toLocaleTimeString("ru-RU");
+} catch (e) {
+console.error(e);
+}
+});
+}
+start();
