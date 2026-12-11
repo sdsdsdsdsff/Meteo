@@ -14,7 +14,6 @@
       --ok: #34d399;
       --warn: #fbbf24;
       --bad: #f87171;
-      --accent: #38bdf8;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -33,7 +32,7 @@
       gap: 12px;
       margin-bottom: 24px;
     }
-    .title-group h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+    h1 { font-size: 24px; font-weight: 700; }
     .subtitle { font-size: 13px; color: var(--muted); margin-top: 4px; }
     .pill {
       display: inline-flex;
@@ -89,40 +88,13 @@
     .value { font-size: 30px; font-weight: 700; line-height: 1.1; }
     .unit { font-size: 14px; font-weight: 400; color: var(--muted); margin-left: 4px; }
     .hint { font-size: 12px; color: var(--muted); margin-top: 8px; }
+    .bar { height: 6px; background: #1e293b; border-radius: 999px; overflow: hidden; margin-top: 12px; }
+    .bar-fill { height: 100%; width: 0%; background: var(--ok); transition: width 0.3s ease; }
 
-    .bar {
-      height: 6px;
-      background: #1e293b;
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 12px;
-    }
-    .bar-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--ok);
-      transition: width 0.3s ease, background 0.3s ease;
-    }
-
-    .panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      overflow: hidden;
-    }
-    .panel-head {
-      padding: 16px 18px;
-      border-bottom: 1px solid var(--border);
-      font-size: 15px;
-      font-weight: 600;
-    }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+    .panel-head { padding: 16px 18px; border-bottom: 1px solid var(--border); font-size: 15px; font-weight: 600; }
     table { width: 100%; border-collapse: collapse; }
-    th, td {
-      padding: 12px 18px;
-      text-align: left;
-      border-bottom: 1px solid var(--border);
-      font-size: 14px;
-    }
+    th, td { padding: 12px 18px; text-align: left; border-bottom: 1px solid var(--border); font-size: 14px; }
     th { color: var(--muted); font-weight: 500; }
     tr:last-child td { border-bottom: none; }
   </style>
@@ -130,7 +102,7 @@
 <body>
   <div class="wrap">
     <header>
-      <div class="title-group">
+      <div>
         <h1>Метеостанция · Mega-Ingener</h1>
         <div class="subtitle">Дербент · ESP32 + DHT22 + BMP180 + MAX9814 + MQ-135</div>
       </div>
@@ -148,25 +120,21 @@
         <div class="value"><span id="temp">—</span><span class="unit">°C</span></div>
         <div class="hint">Текущая с DHT22</div>
       </div>
-
       <div class="card">
         <div class="label"><span>Влажность</span></div>
         <div class="value"><span id="hum">—</span><span class="unit">%</span></div>
         <div class="hint">Относительная влажность</div>
       </div>
-
       <div class="card">
         <div class="label"><span>Давление</span></div>
         <div class="value"><span id="press">—</span><span class="unit">мм рт. ст.</span></div>
         <div class="hint">BMP180</div>
       </div>
-
       <div class="card">
         <div class="label"><span>Шум</span></div>
         <div class="value"><span id="noise">—</span><span class="unit">дБ</span></div>
         <div class="hint">Оценка по MAX9814</div>
       </div>
-
       <div class="card accent">
         <div class="label">
           <span>Газ (MQ-135)</span>
@@ -176,7 +144,6 @@
         <div class="bar"><div id="gas-bar" class="bar-fill"></div></div>
         <div class="hint" id="gas-hint">Сырой сигнал 0–4095, не ppm</div>
       </div>
-
       <div class="card">
         <div class="label"><span>Средняя за 24 ч</span></div>
         <div class="value"><span id="avg24">—</span><span class="unit">°C</span></div>
@@ -188,11 +155,7 @@
       <div class="panel-head">Средние по времени суток</div>
       <table>
         <thead>
-          <tr>
-            <th>Период</th>
-            <th>Температура</th>
-            <th>Влажность</th>
-          </tr>
+          <tr><th>Период</th><th>Температура</th><th>Влажность</th></tr>
         </thead>
         <tbody>
           <tr><td>Утро (06:00–11:59)</td><td id="m-t">—</td><td id="m-h">—</td></tr>
@@ -214,21 +177,18 @@
 
     const dotEl = document.getElementById("dot");
     const statusEl = document.getElementById("status");
-
-    const setText = (id, val, suffix = "") => {
-      if (val === undefined || val === null || val === "") return;
-      document.getElementById(id).textContent = val + suffix;
+    const set = (id, v, suf = "") => {
+      if (v === undefined || v === null || v === "") return;
+      document.getElementById(id).textContent = v + suf;
     };
 
     function updateGas(raw) {
       if (typeof raw !== "number" || Number.isNaN(raw)) return;
       document.getElementById("gas").textContent = raw;
-
-      const pct = Math.max(0, Math.min(100, Math.round((raw / 4095) * 100)));
       const bar = document.getElementById("gas-bar");
       const badge = document.getElementById("gas-badge");
       const hint = document.getElementById("gas-hint");
-      bar.style.width = pct + "%";
+      bar.style.width = Math.max(0, Math.min(100, Math.round((raw / 4095) * 100))) + "%";
 
       if (raw >= 4050) {
         badge.textContent = "потолок АЦП";
@@ -254,73 +214,64 @@
     }
 
     function loadScript(src) {
-      return new Promise((resolve, reject) => {
+      return new Promise((res, rej) => {
         const s = document.createElement("script");
         s.src = src;
-        s.onload = resolve;
-        s.onerror = reject;
+        s.onload = res;
+        s.onerror = rej;
         document.head.appendChild(s);
       });
     }
 
     async function start() {
-      for (const url of CDNS) {
-        try {
-          await loadScript(url);
-          if (window.mqtt) break;
-        } catch (_) {}
+      for (const u of CDNS) {
+        try { await loadScript(u); if (window.mqtt) break; } catch (_) {}
       }
-
       if (!window.mqtt) {
         statusEl.textContent = "MQTT-скрипт не загрузился";
         dotEl.className = "dot err";
         return;
       }
-
-      const client = window.mqtt.connect(BROKER, {
+      const c = window.mqtt.connect(BROKER, {
         clientId: "web-" + Math.random().toString(16).slice(2, 10),
         reconnectPeriod: 4000
       });
-
-      client.on("connect", () => {
+      c.on("connect", () => {
         statusEl.textContent = "В сети";
         dotEl.className = "dot ok";
-        client.subscribe(TOPIC);
+        c.subscribe(TOPIC);
       });
-
-      client.on("reconnect", () => {
+      c.on("reconnect", () => {
         statusEl.textContent = "Переподключение…";
         dotEl.className = "dot";
       });
-
-      client.on("error", () => {
+      c.on("error", () => {
         statusEl.textContent = "Ошибка связи";
         dotEl.className = "dot err";
       });
-
-      client.on("message", (_, payload) => {
+      c.on("message", (_, payload) => {
         try {
           const d = JSON.parse(payload.toString());
-          setText("temp", d.temp);
-          setText("hum", d.hum);
-          setText("press", d.press);
-          setText("noise", d.noise);
-          setText("avg24", d.avg24_temp);
+          set("temp", d.temp);
+          set("hum", d.hum);
+          set("press", d.press);
+          set("noise", d.noise);
+          set("avg24", d.avg24_temp);
           updateGas(d.gas);
-
-          setText("m-t", d.morning?.t, " °C");
-          setText("m-h", d.morning?.h, " %");
-          setText("d-t", d.day?.t, " °C");
-setText("d-h", d.day?.h, " %");
-setText("e-t", d.evening?.t, " °C");
-setText("e-h", d.evening?.h, " %");
-setText("n-t", d.night?.t, " °C");
-setText("n-h", d.night?.h, " %");
-document.getElementById("updated").textContent =
-new Date().toLocaleTimeString("ru-RU");
-} catch (e) {
-console.error("Неверный JSON:", e);
-}
-});
-}
-start();
+          set("m-t", d.morning?.t, " °C");
+          set("m-h", d.morning?.h, " %");
+          set("d-t", d.day?.t, " °C");
+          set("d-h", d.day?.h, " %");
+          set("e-t", d.evening?.t, " °C");
+          set("e-h", d.evening?.h, " %");
+          set("n-t", d.night?.t, " °C");
+          set("n-h", d.night?.h, " %");
+          document.getElementById("updated").textContent =
+            new Date().toLocaleTimeString("ru-RU");
+        } catch (e) { console.error(e); }
+      });
+    }
+    start();
+  </script>
+</body>
+</html>
