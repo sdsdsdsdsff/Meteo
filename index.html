@@ -3,110 +3,157 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Метеостанция — Mega-Ingener</title>
+  <title>Метео</title>
   <style>
     :root {
-      --bg: #0b1220;
-      --card: #131d31;
-      --border: #25334d;
-      --text: #f1f5f9;
+      --bg: #08101d;
+      --surface: rgba(16, 27, 46, 0.86);
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #f8fafc;
       --muted: #94a3b8;
-      --ok: #34d399;
-      --warn: #fbbf24;
-      --bad: #f87171;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at top right, #172542 0%, var(--bg) 55%);
       color: var(--text);
       min-height: 100vh;
-      padding: 28px 20px 48px;
+      background:
+        radial-gradient(680px 360px at 12% 0%, rgba(56, 189, 248, 0.18), transparent 70%),
+        radial-gradient(620px 340px at 92% 6%, rgba(251, 146, 60, 0.15), transparent 70%),
+        linear-gradient(180deg, #0b1629 0%, var(--bg) 100%);
+      padding: 28px 18px 56px;
+      position: relative;
+      overflow-x: hidden;
     }
-    .wrap { max-width: 1120px; margin: 0 auto; }
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+      background-size: 36px 36px;
+      mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.7), transparent 85%);
+    }
+    .bg-horizon {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 180px;
+      pointer-events: none;
+      opacity: 0.45;
+    }
+    .wrap { position: relative; max-width: 1060px; margin: 0 auto; }
+
     header {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-end;
       flex-wrap: wrap;
       gap: 12px;
       margin-bottom: 24px;
     }
-    h1 { font-size: 24px; font-weight: 700; }
-    .subtitle { font-size: 13px; color: var(--muted); margin-top: 4px; }
-    .pill {
+    h1 { font-size: 34px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+    .place { font-size: 13px; color: var(--muted); margin-top: 6px; }
+    .status-box {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 999px;
       padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
       font-size: 13px;
       color: var(--muted);
+      backdrop-filter: blur(8px);
     }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); }
-    .dot.ok { background: var(--ok); }
-    .dot.err { background: var(--bad); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #fbbf24; }
+    .dot.ok { background: #34d399; box-shadow: 0 0 10px #34d399; }
+    .dot.err { background: #f87171; }
 
     .grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
-      margin-bottom: 24px;
+      gap: 16px;
+      margin-bottom: 22px;
     }
-    @media (max-width: 820px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media (max-width: 480px) { .grid { grid-template-columns: 1fr; } }
+    @media (max-width: 860px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 520px) { .grid { grid-template-columns: 1fr; } }
 
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-    }
-    .card.accent { border-color: rgba(56, 189, 248, 0.45); }
-    .label {
+    .frame {
+      position: relative;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 10px;
+      gap: 16px;
+      padding: 18px;
+      border-radius: 20px;
+      background: var(--surface);
+      border: 1.5px solid color-mix(in srgb, var(--c) 45%, rgba(148, 163, 184, 0.2));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 12px 30px rgba(2, 6, 23, 0.35);
+      backdrop-filter: blur(10px);
     }
-    .badge {
-      font-size: 12px;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: #1e293b;
-      color: var(--muted);
+    .ico-box {
+      flex: 0 0 72px;
+      height: 72px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--c) 26%, transparent), rgba(15, 23, 42, 0.85));
+      border: 1px solid color-mix(in srgb, var(--c) 50%, transparent);
     }
-    .badge.ok { background: rgba(52, 211, 153, 0.14); color: var(--ok); }
-    .badge.warn { background: rgba(251, 191, 36, 0.14); color: var(--warn); }
-    .badge.bad { background: rgba(248, 113, 113, 0.14); color: var(--bad); }
+    .ico-box svg { width: 52px; height: 52px; }
+    .info { min-width: 0; flex: 1; }
+    .name { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+    .val { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+    .unit { font-size: 14px; font-weight: 500; color: var(--muted); margin-left: 4px; }
+    .sub { font-size: 12px; color: var(--muted); margin-top: 6px; }
 
-    .value { font-size: 30px; font-weight: 700; line-height: 1.1; }
-    .unit { font-size: 14px; font-weight: 400; color: var(--muted); margin-left: 4px; }
-    .hint { font-size: 12px; color: var(--muted); margin-top: 8px; }
-    .bar { height: 6px; background: #1e293b; border-radius: 999px; overflow: hidden; margin-top: 12px; }
-    .bar-fill { height: 100%; width: 0%; background: var(--ok); transition: width 0.3s ease; }
+    .c-temp  { --c: #fb923c; }
+    .c-hum   { --c: #38bdf8; }
+    .c-press { --c: #a78bfa; }
+    .c-noise { --c: #34d399; }
+    .c-gas   { --c: #facc15; }
+    .c-avg   { --c: #f472b6; }
 
-    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
-    .panel-head { padding: 16px 18px; border-bottom: 1px solid var(--border); font-size: 15px; font-weight: 600; }
-    table { width: 100%; border-collapse: collapse; }
-    th, td { padding: 12px 18px; text-align: left; border-bottom: 1px solid var(--border); font-size: 14px; }
-    th { color: var(--muted); font-weight: 500; }
-    tr:last-child td { border-bottom: none; }
+    .dayparts {
+      border-radius: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 18px;
+      backdrop-filter: blur(10px);
+    }
+    .dp-title { font-size: 15px; font-weight: 700; margin-bottom: 14px; }
+    .dp-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 720px) { .dp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .dp-item {
+      border-radius: 14px;
+      padding: 12px 14px;
+      background: rgba(10, 18, 32, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    .dp-name { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .dp-val { font-size: 16px; font-weight: 700; }
   </style>
 </head>
 <body>
+  <div class="bg-grid"></div>
+  <svg class="bg-horizon" viewBox="0 0 1200 180" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0,125 L160,72 L310,112 L490,48 L670,108 L860,64 L1040,104 L1200,76 L1200,180 L0,180 Z" fill="#13233f"/>
+    <path d="M0,148 Q300,130 600,148 T1200,148 L1200,180 L0,180 Z" fill="#0e1b33"/>
+  </svg>
+
   <div class="wrap">
     <header>
       <div>
-        <h1>Метеостанция · Mega-Ingener</h1>
-        <div class="subtitle">Дербент · ESP32 + DHT22 + BMP180 + MAX9814 + MQ-135</div>
+        <h1>Метео</h1>
+        <div class="place">Дербент · Mega-Ingener</div>
       </div>
-      <div class="pill">
+      <div class="status-box">
         <span id="dot" class="dot"></span>
         <span id="status">Подключение…</span>
         <span>·</span>
@@ -115,163 +162,183 @@
     </header>
 
     <section class="grid">
-      <div class="card">
-        <div class="label"><span>Температура</span></div>
-        <div class="value"><span id="temp">—</span><span class="unit">°C</span></div>
-        <div class="hint">Текущая с DHT22</div>
-      </div>
-      <div class="card">
-        <div class="label"><span>Влажность</span></div>
-        <div class="value"><span id="hum">—</span><span class="unit">%</span></div>
-        <div class="hint">Относительная влажность</div>
-      </div>
-      <div class="card">
-        <div class="label"><span>Давление</span></div>
-        <div class="value"><span id="press">—</span><span class="unit">мм рт. ст.</span></div>
-        <div class="hint">BMP180</div>
-      </div>
-      <div class="card">
-        <div class="label"><span>Шум</span></div>
-        <div class="value"><span id="noise">—</span><span class="unit">дБ</span></div>
-        <div class="hint">Оценка по MAX9814</div>
-      </div>
-      <div class="card accent">
-        <div class="label">
-          <span>Газ (MQ-135)</span>
-          <span id="gas-badge" class="badge">нет данных</span>
+      <div class="frame c-temp">
+        <div class="ico-box">
+          <svg viewBox="0 0 64 64" fill="none">
+            <rect x="25" y="9" width="14" height="33" rx="7" stroke="#fb923c" stroke-width="3.2"/>
+            <circle cx="32" cy="46" r="10" fill="#fb923c" fill-opacity="0.25" stroke="#fb923c" stroke-width="3.2"/>
+            <circle cx="32" cy="46" r="5.5" fill="#fb923c"/>
+            <path d="M32 23V44" stroke="#fed7aa" stroke-width="4" stroke-linecap="round"/>
+            <path d="M44 16H50M44 24H48M44 32H50" stroke="#fb923c" stroke-width="2.8" stroke-linecap="round"/>
+          </svg>
         </div>
-        <div class="value"><span id="gas">—</span><span class="unit">АЦП</span></div>
-        <div class="bar"><div id="gas-bar" class="bar-fill"></div></div>
-        <div class="hint" id="gas-hint">Сырой сигнал 0–4095, не ppm</div>
+        <div class="info">
+          <div class="name">Температура</div>
+          <div class="val"><span id="temp">—</span><span class="unit">°C</span></div>
+          <div class="sub">DHT22</div>
+        </div>
       </div>
-      <div class="card">
-        <div class="label"><span>Средняя за 24 ч</span></div>
-        <div class="value"><span id="avg24">—</span><span class="unit">°C</span></div>
-        <div class="hint">Сбрасывается в 00:00</div>
+
+      <div class="frame c-hum">
+        <div class="ico-box">
+          <svg viewBox="0 0 64 64" fill="none">
+            <path d="M32 9C32 9 14 29.5 14 41C14 50.9 22.1 58 32 58C41.9 58 50 50.9 50 41C50 29.5 32 9 32 9Z" fill="#38bdf8" fill-opacity="0.22" stroke="#38bdf8" stroke-width="3.2" stroke-linejoin="round"/>
+            <path d="M23 41C23 46.2 26.8 50 32 50" stroke="#bae6fd" stroke-width="3.4" stroke-linecap="round"/>
+            <circle cx="40" cy="37" r="2.5" fill="#bae6fd"/>
+          </svg>
+        </div>
+        <div class="info">
+          <div class="name">Влажность</div>
+          <div class="val"><span id="hum">—</span><span class="unit">%</span></div>
+          <div class="sub">Относительная</div>
+        </div>
       </div>
-    </section>
 
-    <section class="panel">
-      <div class="panel-head">Средние по времени суток</div>
-      <table>
-        <thead>
-          <tr><th>Период</th><th>Температура</th><th>Влажность</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>Утро (06:00–11:59)</td><td id="m-t">—</td><td id="m-h">—</td></tr>
-          <tr><td>День (12:00–17:59)</td><td id="d-t">—</td><td id="d-h">—</td></tr>
-          <tr><td>Вечер (18:00–23:59)</td><td id="e-t">—</td><td id="e-h">—</td></tr>
-          <tr><td>Ночь (00:00–05:59)</td><td id="n-t">—</td><td id="n-h">—</td></tr>
-        </tbody>
-      </table>
-    </section>
-  </div>
+      <div class="frame c-press">
+        <div class="ico-box">
+          <svg viewBox="0 0 64 64" fill="none">
+            <circle cx="32" cy="34" r="21" fill="#a78bfa" fill-opacity="0.18" stroke="#a78bfa" stroke-width="3.2"/>
+            <path d="M18 34H22M42 34H46M32 19V23M22 24L25 27M42 24L39 27" stroke="#ddd6fe" stroke-width="2.8" stroke-linecap="round"/>
+            <path d="M32 34L43 24" stroke="#f5f3ff" stroke-width="3.6" stroke-linecap="round"/>
+            <circle cx="32" cy="34" r="4" fill="#a78bfa"/>
+            <path d="M25 9H39" stroke="#a78bfa" stroke-width="3.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="info">
+          <div class="name">Давление</div>
+          <div class="val"><span id="press">—</span><span class="unit">мм рт. ст.</span></div>
+          <div class="sub">BMP180</div>
+        </div>
+      </div>
 
-  <script>
-    const TOPIC = "Mega-Ingener/meteo";
-    const BROKER = ["wss://", "broker.", "hivemq", ".com:8884/mqtt"].join("");
-    const CDNS = [
-      ["https://", "unpkg.", "com/mqtt@5.10.1/dist/mqtt.min.js"].join(""),
-      ["https://", "cdn.jsdelivr.", "net/npm/mqtt@5.10.1/dist/mqtt.min.js"].join("")
-    ];
+      <div class="frame c-noise">
+        <div class="ico-box">
+          <svg viewBox="0 0 64 64" fill="none">
+            <path d="M12 26H20L32 16V48L20 38H12C10.3 38 9 36.7 9 35V29C9 27.3 10.3 26 12 26Z" fill="#34d399" fill-opacity="0.25" stroke="#34d399" stroke-width="3.2" stroke-linejoin="round"/>
+            <path d="M40 24C43.5 28 43.5 36 40 40" stroke="#a7f3d0" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M47 17C53.5 25 53.5 39 47 47" stroke="#34d399" stroke-width="3.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="info">
+          <div class="name">Шум</div>
+          <div class="val"><span id="noise">—</span><span class="unit">дБ</span></div>
+          <div class="sub">MAX9814</div>
+        </div>
+      </div>
 
-    const dotEl = document.getElementById("dot");
-    const statusEl = document.getElementById("status");
-    const set = (id, v, suf = "") => {
-      if (v === undefined || v === null || v === "") return;
-      document.getElementById(id).textContent = v + suf;
-    };
+      <div class="frame c-gas">
+        <div class="ico-box">
+          <svg viewBox="0 0 64 64" fill="none">
+            <path d="M18 48H46C51.5 48 55 44.2 55 39.2C55 34.5 51.4 30.8 46.7 30.6C45.1 23.8 39.1 19 32 19C23.7 19 17 25.7 17 34C12.5 34.6 9 38.2 9 42.6C9 45.8 12.6 48 18 48Z" fill="#facc15" fill-opacity="0.22" stroke="#facc15" stroke-width="3.2" stroke-linejoin="round"/>
+            <path d="M25 14C25 11 27 10 27 8M35 14C35 11 37 10 37 8M44 17C44 14 46 13 46 11" stroke="#fef08a" stroke-width="2.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="info">
+          <div class="name">Газ (MQ-135)</div>
+          <div class="val"><span id="gas">—</span><span class="unit">АЦП</span></div>
+          <div class="sub" id="gas-state">Сырой сигнал 0–4095</div>
+        </div>
+      </div>
 
-    function updateGas(raw) {
-      if (typeof raw !== "number" || Number.isNaN(raw)) return;
-      document.getElementById("gas").textContent = raw;
-      const bar = document.getElementById("gas-bar");
-      const badge = document.getElementById("gas-badge");
-      const hint = document.getElementById("gas-hint");
-      bar.style.width = Math.max(0, Math.min(100, Math.round((raw / 4095) * 100))) + "%";
+      <div class="frame c-avg">
+        <div class="ico-box">
+          <svg viewBox="0 0 64 64" fill="none">
+            <circle cx="32" cy="32" r="21" fill="#f472b6" fill-opacity="0.18" stroke="#f472b6" stroke-width="3.2"/>
+            <path d="M32 19V33L42 38" stroke="#fbcfe8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="32" cy="32" r="3" fill="#f472b6"/>
+          </svg>
+        </div>
+        <div class="info">
+          Средняя за 24 ч
+—°C
+Сброс в 00:00
 
-      if (raw >= 4050) {
-        badge.textContent = "потолок АЦП";
-        badge.className = "badge bad";
-        bar.style.background = "var(--bad)";
-        hint.textContent = "На GPIO 35 около 3,3 В+ — нужен делитель";
-      } else if (raw < 900) {
-        badge.textContent = "низкий";
-        badge.className = "badge ok";
-        bar.style.background = "var(--ok)";
-        hint.textContent = "Ориентир для прогретого датчика (0–4095)";
-      } else if (raw < 1800) {
-        badge.textContent = "повышен";
-        badge.className = "badge warn";
-        bar.style.background = "var(--warn)";
-        hint.textContent = "Сравнивай со своим фоном в чистом воздухе";
-      } else {
-        badge.textContent = "высокий";
-        badge.className = "badge bad";
-        bar.style.background = "var(--bad)";
-        hint.textContent = "Заметный рост сигнала — проверь воздух";
-      }
-    }
+По времени суток
 
-    function loadScript(src) {
-      return new Promise((res, rej) => {
-        const s = document.createElement("script");
-        s.src = src;
-        s.onload = res;
-        s.onerror = rej;
-        document.head.appendChild(s);
-      });
-    }
+Утро—
+День—
+Вечер—
+Ночь—
 
-    async function start() {
-      for (const u of CDNS) {
-        try { await loadScript(u); if (window.mqtt) break; } catch (_) {}
-      }
-      if (!window.mqtt) {
-        statusEl.textContent = "MQTT-скрипт не загрузился";
-        dotEl.className = "dot err";
-        return;
-      }
-      const c = window.mqtt.connect(BROKER, {
-        clientId: "web-" + Math.random().toString(16).slice(2, 10),
-        reconnectPeriod: 4000
-      });
-      c.on("connect", () => {
-        statusEl.textContent = "В сети";
-        dotEl.className = "dot ok";
-        c.subscribe(TOPIC);
-      });
-      c.on("reconnect", () => {
-        statusEl.textContent = "Переподключение…";
-        dotEl.className = "dot";
-      });
-      c.on("error", () => {
-        statusEl.textContent = "Ошибка связи";
-        dotEl.className = "dot err";
-      });
-      c.on("message", (_, payload) => {
-        try {
-          const d = JSON.parse(payload.toString());
-          set("temp", d.temp);
-          set("hum", d.hum);
-          set("press", d.press);
-          set("noise", d.noise);
-          set("avg24", d.avg24_temp);
-          updateGas(d.gas);
-          set("m-t", d.morning?.t, " °C");
-          set("m-h", d.morning?.h, " %");
-          set("d-t", d.day?.t, " °C");
-          set("d-h", d.day?.h, " %");
-          set("e-t", d.evening?.t, " °C");
-          set("e-h", d.evening?.h, " %");
-          set("n-t", d.night?.t, " °C");
-          set("n-h", d.night?.h, " %");
-          document.getElementById("updated").textContent =
-            new Date().toLocaleTimeString("ru-RU");
-        } catch (e) { console.error(e); }
-      });
-    }
-    start();
-  </script>
-</body>
-</html>
+const TOPIC = "Mega-Ingener/meteo";
+const BROKER = ["wss://", "broker.", "hivemq", ".com:8884/mqtt"].join("");
+const CDNS = [
+["https://", "unpkg.", "com/mqtt@5.10.1/dist/mqtt.min.js"].join(""),
+["https://", "cdn.jsdelivr.", "net/npm/mqtt@5.10.1/dist/mqtt.min.js"].join("")
+];
+const dotEl = document.getElementById("dot");
+const statusEl = document.getElementById("status");
+const put = (id, v) => {
+if (v === undefined || v === null || v === "") return;
+document.getElementById(id).textContent = v;
+};
+const putSlot = (id, s) => {
+if (!s || (s.t == null && s.h == null)) return;
+const t = s.t != null ? s.t + " °C" : "—";
+const h = s.h != null ? s.h + " %" : "—";
+document.getElementById(id).textContent = t + " · " + h;
+};
+function gasLabel(raw) {
+if (typeof raw !== "number" || Number.isNaN(raw)) return;
+put("gas", raw);
+const el = document.getElementById("gas-state");
+if (raw >= 4050) el.textContent = "Потолок АЦП — нужен делитель";
+else if (raw < 900) el.textContent = "Низкий фон (0–4095)";
+else if (raw < 1800) el.textContent = "Повышен относительно фона";
+else el.textContent = "Высокий сигнал — проверь воздух";
+}
+function loadScript(src) {
+return new Promise((res, rej) => {
+const s = document.createElement("script");
+s.src = src;
+s.onload = res;
+s.onerror = rej;
+document.head.appendChild(s);
+});
+}
+async function start() {
+for (const u of CDNS) {
+try { await loadScript(u); if (window.mqtt) break; } catch () {}
+}
+if (!window.mqtt) {
+statusEl.textContent = "MQTT не загрузился";
+dotEl.className = "dot err";
+return;
+}
+const c = window.mqtt.connect(BROKER, {
+clientId: "web-" + Math.random().toString(16).slice(2, 10),
+reconnectPeriod: 4000
+});
+c.on("connect", () => {
+statusEl.textContent = "В сети";
+dotEl.className = "dot ok";
+c.subscribe(TOPIC);
+});
+c.on("reconnect", () => {
+statusEl.textContent = "Переподключение…";
+dotEl.className = "dot";
+});
+c.on("error", () => {
+statusEl.textContent = "Ошибка связи";
+dotEl.className = "dot err";
+});
+c.on("message", (, payload) => {
+try {
+const d = JSON.parse(payload.toString());
+put("temp", d.temp);
+put("hum", d.hum);
+put("press", d.press);
+put("noise", d.noise);
+put("avg24", d.avg24_temp);
+gasLabel(d.gas);
+putSlot("m", d.morning);
+putSlot("d", d.day);
+putSlot("e", d.evening);
+putSlot("n", d.night);
+document.getElementById("updated").textContent =
+new Date().toLocaleTimeString("ru-RU");
+} catch (e) { console.error(e); }
+});
+}
+start();
+
