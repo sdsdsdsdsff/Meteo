@@ -5,114 +5,204 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Метеостанция — Mega-Ingener</title>
   <style>
+    :root {
+      --bg: #0b1220;
+      --card: #131d31;
+      --border: #25334d;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --bad: #f87171;
+      --accent: #38bdf8;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: system-ui, -apple-system, sans-serif;
-      background: #0f172a;
-      color: #f1f5f9;
-      padding: 24px;
-      max-width: 1100px;
-      margin: 0 auto;
+      background: radial-gradient(circle at top right, #172542 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 28px 20px 48px;
     }
+    .wrap { max-width: 1120px; margin: 0 auto; }
     header {
       display: flex;
       justify-content: space-between;
-      align-items: baseline;
+      align-items: center;
       flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 20px;
-    }
-    h1 { font-size: 22px; font-weight: 600; }
-    .meta { font-size: 14px; color: #94a3b8; }
-    .status { font-weight: 600; color: #fbbf24; }
-    .status.ok { color: #34d399; }
-    .status.err { color: #f87171; }
-
-    .metrics {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 12px;
       margin-bottom: 24px;
     }
-    @media (max-width: 760px) {
-      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .title-group h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+    .subtitle { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      color: var(--muted);
     }
-    .card {
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 12px;
-      padding: 16px;
-    }
-    .label { font-size: 13px; color: #94a3b8; margin-bottom: 8px; }
-    .value { font-size: 26px; font-weight: 700; }
-    .unit { font-size: 14px; font-weight: 400; color: #94a3b8; margin-left: 4px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); }
+    .dot.ok { background: var(--ok); }
+    .dot.err { background: var(--bad); }
 
-    h2 { font-size: 16px; font-weight: 600; margin-bottom: 12px; color: #cbd5e1; }
-    table {
-      width: 100%;
-      border-collapse: collapse;
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 820px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 480px) { .grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .card.accent { border-color: rgba(56, 189, 248, 0.45); }
+    .label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
       background: #1e293b;
-      border-radius: 12px;
+      color: var(--muted);
+    }
+    .badge.ok { background: rgba(52, 211, 153, 0.14); color: var(--ok); }
+    .badge.warn { background: rgba(251, 191, 36, 0.14); color: var(--warn); }
+    .badge.bad { background: rgba(248, 113, 113, 0.14); color: var(--bad); }
+
+    .value { font-size: 30px; font-weight: 700; line-height: 1.1; }
+    .unit { font-size: 14px; font-weight: 400; color: var(--muted); margin-left: 4px; }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 8px; }
+
+    .bar {
+      height: 6px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 12px;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--ok);
+      transition: width 0.3s ease, background 0.3s ease;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
       overflow: hidden;
     }
+    .panel-head {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+      font-size: 15px;
+      font-weight: 600;
+    }
+    table { width: 100%; border-collapse: collapse; }
     th, td {
-      padding: 12px 14px;
+      padding: 12px 18px;
       text-align: left;
-      border-bottom: 1px solid #334155;
+      border-bottom: 1px solid var(--border);
       font-size: 14px;
     }
-    th { color: #94a3b8; font-weight: 500; }
+    th { color: var(--muted); font-weight: 500; }
     tr:last-child td { border-bottom: none; }
   </style>
 </head>
 <body>
-  <header>
-    <h1>Метеостанция · Mega-Ingener</h1>
-    <div class="meta">
-      Статус: <span id="status" class="status">Подключение…</span>
-      · Обновлено: <span id="updated">—</span>
-    </div>
-  </header>
+  <div class="wrap">
+    <header>
+      <div class="title-group">
+        <h1>Метеостанция · Mega-Ingener</h1>
+        <div class="subtitle">Дербент · ESP32 + DHT22 + BMP180 + MAX9814 + MQ-135</div>
+      </div>
+      <div class="pill">
+        <span id="dot" class="dot"></span>
+        <span id="status">Подключение…</span>
+        <span>·</span>
+        <span id="updated">—</span>
+      </div>
+    </header>
 
-  <section class="metrics">
-    <div class="card">
-      <div class="label">Температура</div>
-      <div class="value"><span id="temp">—</span><span class="unit">°C</span></div>
-    </div>
-    <div class="card">
-      <div class="label">Влажность</div>
-      <div class="value"><span id="hum">—</span><span class="unit">%</span></div>
-    </div>
-    <div class="card">
-      <div class="label">Давление</div>
-      <div class="value"><span id="press">—</span><span class="unit">мм рт. ст.</span></div>
-    </div>
-    <div class="card">
-      <div class="label">Шум</div>
-      <div class="value"><span id="noise">—</span><span class="unit">дБ</span></div>
-    </div>
-    <div class="card">
-      <div class="label">Средняя за 24 ч</div>
-      <div class="value"><span id="avg24">—</span><span class="unit">°C</span></div>
-    </div>
-  </section>
+    <section class="grid">
+      <div class="card">
+        <div class="label"><span>Температура</span></div>
+        <div class="value"><span id="temp">—</span><span class="unit">°C</span></div>
+        <div class="hint">Текущая с DHT22</div>
+      </div>
 
-  <h2>Средние по времени суток</h2>
-  <table>
-    <thead>
-      <tr>
-        <th>Период</th>
-        <th>Температура</th>
-        <th>Влажность</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr><td>Утро</td><td id="m-t">—</td><td id="m-h">—</td></tr>
-      <tr><td>День</td><td id="d-t">—</td><td id="d-h">—</td></tr>
-      <tr><td>Вечер</td><td id="e-t">—</td><td id="e-h">—</td></tr>
-      <tr><td>Ночь</td><td id="n-t">—</td><td id="n-h">—</td></tr>
-    </tbody>
-  </table>
+      <div class="card">
+        <div class="label"><span>Влажность</span></div>
+        <div class="value"><span id="hum">—</span><span class="unit">%</span></div>
+        <div class="hint">Относительная влажность</div>
+      </div>
+
+      <div class="card">
+        <div class="label"><span>Давление</span></div>
+        <div class="value"><span id="press">—</span><span class="unit">мм рт. ст.</span></div>
+        <div class="hint">BMP180</div>
+      </div>
+
+      <div class="card">
+        <div class="label"><span>Шум</span></div>
+        <div class="value"><span id="noise">—</span><span class="unit">дБ</span></div>
+        <div class="hint">Оценка по MAX9814</div>
+      </div>
+
+      <div class="card accent">
+        <div class="label">
+          <span>Газ (MQ-135)</span>
+          <span id="gas-badge" class="badge">нет данных</span>
+        </div>
+        <div class="value"><span id="gas">—</span><span class="unit">АЦП</span></div>
+        <div class="bar"><div id="gas-bar" class="bar-fill"></div></div>
+        <div class="hint" id="gas-hint">Сырой сигнал 0–4095, не ppm</div>
+      </div>
+
+      <div class="card">
+        <div class="label"><span>Средняя за 24 ч</span></div>
+        <div class="value"><span id="avg24">—</span><span class="unit">°C</span></div>
+        <div class="hint">Сбрасывается в 00:00</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">Средние по времени суток</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Период</th>
+            <th>Температура</th>
+            <th>Влажность</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Утро (06:00–11:59)</td><td id="m-t">—</td><td id="m-h">—</td></tr>
+          <tr><td>День (12:00–17:59)</td><td id="d-t">—</td><td id="d-h">—</td></tr>
+          <tr><td>Вечер (18:00–23:59)</td><td id="e-t">—</td><td id="e-h">—</td></tr>
+          <tr><td>Ночь (00:00–05:59)</td><td id="n-t">—</td><td id="n-h">—</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
 
   <script>
     const TOPIC = "Mega-Ingener/meteo";
@@ -122,11 +212,46 @@
       ["https://", "cdn.jsdelivr.", "net/npm/mqtt@5.10.1/dist/mqtt.min.js"].join("")
     ];
 
+    const dotEl = document.getElementById("dot");
     const statusEl = document.getElementById("status");
+
     const setText = (id, val, suffix = "") => {
       if (val === undefined || val === null || val === "") return;
       document.getElementById(id).textContent = val + suffix;
     };
+
+    function updateGas(raw) {
+      if (typeof raw !== "number" || Number.isNaN(raw)) return;
+      document.getElementById("gas").textContent = raw;
+
+      const pct = Math.max(0, Math.min(100, Math.round((raw / 4095) * 100)));
+      const bar = document.getElementById("gas-bar");
+      const badge = document.getElementById("gas-badge");
+      const hint = document.getElementById("gas-hint");
+      bar.style.width = pct + "%";
+
+      if (raw >= 4050) {
+        badge.textContent = "потолок АЦП";
+        badge.className = "badge bad";
+        bar.style.background = "var(--bad)";
+        hint.textContent = "На GPIO 35 около 3,3 В+ — нужен делитель";
+      } else if (raw < 900) {
+        badge.textContent = "низкий";
+        badge.className = "badge ok";
+        bar.style.background = "var(--ok)";
+        hint.textContent = "Ориентир для прогретого датчика (0–4095)";
+      } else if (raw < 1800) {
+        badge.textContent = "повышен";
+        badge.className = "badge warn";
+        bar.style.background = "var(--warn)";
+        hint.textContent = "Сравнивай со своим фоном в чистом воздухе";
+      } else {
+        badge.textContent = "высокий";
+        badge.className = "badge bad";
+        bar.style.background = "var(--bad)";
+        hint.textContent = "Заметный рост сигнала — проверь воздух";
+      }
+    }
 
     function loadScript(src) {
       return new Promise((resolve, reject) => {
@@ -147,8 +272,8 @@
       }
 
       if (!window.mqtt) {
-        statusEl.textContent = "Библиотека MQTT не загрузилась";
-        statusEl.className = "status err";
+        statusEl.textContent = "MQTT-скрипт не загрузился";
+        dotEl.className = "dot err";
         return;
       }
 
@@ -159,18 +284,18 @@
 
       client.on("connect", () => {
         statusEl.textContent = "В сети";
-        statusEl.className = "status ok";
+        dotEl.className = "dot ok";
         client.subscribe(TOPIC);
       });
 
       client.on("reconnect", () => {
         statusEl.textContent = "Переподключение…";
-        statusEl.className = "status";
+        dotEl.className = "dot";
       });
 
       client.on("error", () => {
         statusEl.textContent = "Ошибка связи";
-        statusEl.className = "status err";
+        dotEl.className = "dot err";
       });
 
       client.on("message", (_, payload) => {
@@ -181,25 +306,21 @@
           setText("press", d.press);
           setText("noise", d.noise);
           setText("avg24", d.avg24_temp);
+          updateGas(d.gas);
 
           setText("m-t", d.morning?.t, " °C");
           setText("m-h", d.morning?.h, " %");
           setText("d-t", d.day?.t, " °C");
-          setText("d-h", d.day?.h, " %");
-          setText("e-t", d.evening?.t, " °C");
-          setText("e-h", d.evening?.h, " %");
-          setText("n-t", d.night?.t, " °C");
-          setText("n-h", d.night?.h, " %");
-
-          document.getElementById("updated").textContent =
-            new Date().toLocaleTimeString("ru-RU");
-        } catch (e) {
-          console.error("Неверный JSON:", e);
-        }
-      });
-    }
-
-    start();
-  </script>
-</body>
-</html>
+setText("d-h", d.day?.h, " %");
+setText("e-t", d.evening?.t, " °C");
+setText("e-h", d.evening?.h, " %");
+setText("n-t", d.night?.t, " °C");
+setText("n-h", d.night?.h, " %");
+document.getElementById("updated").textContent =
+new Date().toLocaleTimeString("ru-RU");
+} catch (e) {
+console.error("Неверный JSON:", e);
+}
+});
+}
+start();
