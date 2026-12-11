@@ -5,110 +5,49 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Метео</title>
   <style>
-    :root {
-      --bg: #08101d;
-      --surface: rgba(16, 27, 46, 0.88);
-      --border: rgba(148, 163, 184, 0.22);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --bg:#08101d; --surface:rgba(16,27,46,.88); --border:rgba(148,163,184,.22); --text:#f8fafc; --muted:#94a3b8; }
+    * { box-sizing:border-box; margin:0; padding:0; }
     body {
-      font-family: system-ui, -apple-system, sans-serif;
-      color: var(--text);
-      min-height: 100vh;
-      background:
-        radial-gradient(680px 360px at 12% 0%, rgba(56, 189, 248, 0.18), transparent 70%),
-        radial-gradient(620px 340px at 92% 6%, rgba(251, 146, 60, 0.15), transparent 70%),
-        linear-gradient(180deg, #0b1629 0%, var(--bg) 100%);
-      padding: 28px 18px 56px;
+      font-family:system-ui,-apple-system,sans-serif; color:var(--text); min-height:100vh; padding:28px 18px 56px;
+      background:radial-gradient(680px 360px at 12% 0%,rgba(56,189,248,.18),transparent 70%),
+                 radial-gradient(620px 340px at 92% 6%,rgba(251,146,60,.15),transparent 70%),
+                 linear-gradient(180deg,#0b1629 0%,var(--bg) 100%);
     }
-    .wrap { max-width: 1060px; margin: 0 auto; }
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 24px;
-    }
-    h1 { font-size: 34px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
-    .place { font-size: 13px; color: var(--muted); margin-top: 6px; }
-    .status-box {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 14px;
-      border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      font-size: 13px;
-      color: var(--muted);
-    }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: #fbbf24; }
-    .dot.ok { background: #34d399; box-shadow: 0 0 10px #34d399; }
-    .dot.err { background: #f87171; }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
-      margin-bottom: 22px;
-    }
-    @media (max-width: 860px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media (max-width: 520px) { .grid { grid-template-columns: 1fr; } }
+    .wrap { max-width:1060px; margin:0 auto; }
+    header { display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px; margin-bottom:24px; }
+    h1 { font-size:34px; font-weight:800; letter-spacing:-.03em; line-height:1; }
+    .place { font-size:13px; color:var(--muted); margin-top:6px; }
+    .status-box { display:inline-flex; align-items:center; gap:8px; padding:8px 14px; border-radius:999px; background:var(--surface); border:1px solid var(--border); font-size:13px; color:var(--muted); }
+    .dot { width:8px; height:8px; border-radius:50%; background:#fbbf24; }
+    .dot.ok { background:#34d399; box-shadow:0 0 10px #34d399; }
+    .dot.err { background:#f87171; }
+    .grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin-bottom:22px; }
+    @media (max-width:860px) { .grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media (max-width:520px) { .grid { grid-template-columns:1fr; } }
     .frame {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      padding: 18px;
-      border-radius: 20px;
-      background: var(--surface);
-      border: 1.5px solid color-mix(in srgb, var(--c) 48%, rgba(148, 163, 184, 0.2));
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 12px 30px rgba(2, 6, 23, 0.35);
+      display:flex; align-items:center; gap:16px; padding:18px; border-radius:20px; background:var(--surface);
+      border:1.5px solid color-mix(in srgb,var(--c) 48%,rgba(148,163,184,.2));
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 12px 30px rgba(2,6,23,.35);
     }
     .ico-box {
-      flex: 0 0 72px;
-      height: 72px;
-      border-radius: 18px;
-      display: grid;
-      place-items: center;
-      font-size: 36px;
-      line-height: 1;
-      background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--c) 26%, transparent), rgba(15, 23, 42, 0.88));
-      border: 1px solid color-mix(in srgb, var(--c) 50%, transparent);
+      flex:0 0 72px; height:72px; border-radius:18px; display:grid; place-items:center; font-size:36px; line-height:1;
+      background:radial-gradient(circle at 30% 25%,color-mix(in srgb,var(--c) 26%,transparent),rgba(15,23,42,.88));
+      border:1px solid color-mix(in srgb,var(--c) 50%,transparent);
     }
-    .info { min-width: 0; flex: 1; }
-    .name { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
-    .val { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
-    .unit { font-size: 14px; font-weight: 500; color: var(--muted); margin-left: 4px; }
-    .sub { font-size: 12px; color: var(--muted); margin-top: 6px; }
-    .c-temp  { --c: #fb923c; }
-    .c-hum   { --c: #38bdf8; }
-    .c-press { --c: #a78bfa; }
-    .c-noise { --c: #34d399; }
-    .c-gas   { --c: #facc15; }
-    .c-avg   { --c: #f472b6; }
-    .dayparts {
-      border-radius: 20px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 18px;
-    }
-    .dp-title { font-size: 15px; font-weight: 700; margin-bottom: 14px; }
-    .dp-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 12px;
-    }
-    @media (max-width: 720px) { .dp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .dp-item {
-      border-radius: 14px;
-      padding: 12px 14px;
-      background: rgba(10, 18, 32, 0.65);
-      border: 1px solid rgba(148, 163, 184, 0.16);
-    }
-    .dp-name { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
-    .dp-val { font-size: 16px; font-weight: 700; }
+    .info { min-width:0; flex:1; }
+    .name { font-size:13px; color:var(--muted); margin-bottom:4px; }
+    .val { font-size:30px; font-weight:800; letter-spacing:-.02em; line-height:1.1; }
+    .unit { font-size:14px; font-weight:500; color:var(--muted); margin-left:4px; }
+    .sub { font-size:12px; color:var(--muted); margin-top:6px; }
+    .c-temp { --c:#fb923c; } .c-hum { --c:#38bdf8; } .c-press { --c:#a78bfa; }
+    .c-noise { --c:#34d399; } .c-gas { --c:#facc15; } .c-avg { --c:#f472b6; }
+    .dayparts { border-radius:20px; background:var(--surface); border:1px solid var(--border); padding:18px; }
+    .dp-title { font-size:15px; font-weight:700; margin-bottom:14px; }
+    .dp-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+    @media (max-width:720px) { .dp-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    .dp-item { border-radius:14px; padding:12px 14px; background:rgba(10,18,32,.65); border:1px solid rgba(148,163,184,.16); }
+    .dp-name { font-size:12px; color:var(--muted); margin-bottom:6px; }
+    .dp-val { font-size:16px; font-weight:700; }
   </style>
 </head>
 <body>
@@ -194,121 +133,37 @@
     ];
     const dotEl = document.getElementById("dot");
     const statusEl = document.getElementById("status");
-    function put(id, v) {
-      if (v === undefined || v === null || v === "") return;
-      document.getElementById(id).textContent = v;
-    }
-    function putSlot(id, s) {
+    const put = (id, v) => { if (v !== undefined && v !== null && v !== "") document.getElementById(id).textContent = v; };
+    const putSlot = (id, s) => {
       if (!s || (s.t == null && s.h == null)) return;
-      const t = s.t != null ? s.t + " °C" : "—";
-      const h = s.h != null ? s.h + " %" : "—";
-      document.getElementById(id).textContent = t + " · " + h;
-    }
-    function describeTemp(t) {
-      if (typeof t !== "number" || Number.isNaN(t)) return;
-      if (t < 10) return "Холодно";
-      if (t < 18) return "Прохладно";
-      if (t <= 25) return "Комфортно";
-      if (t <= 28) return "Тепло";
-      return "Жарковато";
-    }
-    function describeHum(h) {
-      if (typeof h !== "number" || Number.isNaN(h)) return;
-      if (h < 30) return "Сухой воздух";
-      if (h <= 60) return "В норме";
-      if (h <= 75) return "Влажновато";
-      return "Сыро";
-    }
-    function describePress(p) {
-      if (typeof p !== "number" || Number.isNaN(p)) return;
-      if (p < 750) return "Пониженное";
-      if (p <= 768) return "В норме для берега";
-      return "Повышенное";
-    }
-    function describeNoise(n) {
-      if (typeof n !== "number" || Number.isNaN(n)) return;
-      if (n < 38) return "Очень тихо";
-      if (n < 52) return "Спокойный фон";
-      if (n < 68) return "Оживлённо";
-      return "Шумно";
-    }
-    function describeAvg(avg, cur) {
-      if (typeof avg !== "number" || Number.isNaN(avg)) return;
-      if (typeof cur !== "number" || Number.isNaN(cur)) return "За текущие сутки";
-      const diff = cur - avg;
-      if (Math.abs(diff) < 0.7) return "Ровно без перепадов";
-      return diff > 0 ? "Сейчас теплее среднего" : "Сейчас свежее среднего";
-    }
-    function gasLabel(raw) {
-      if (typeof raw !== "number" || Number.isNaN(raw)) return;
-      put("gas", raw);
-      const el = document.getElementById("gas-state");
-      if (raw >= 4050) el.textContent = "Зашкал — нужен делитель";
-      else if (raw < 280) el.textContent = "Чистый воздух";
-      else if (raw < 500) el.textContent = "Есть примеси";
-      else el.textContent = "Пора проветрить";
-    }
-    function loadScript(src) {
-      return new Promise(function (res, rej) {
-        const s = document.createElement("script");
-        s.src = src;
-        s.onload = res;
-        s.onerror = rej;
-        document.head.appendChild(s);
+      document.getElementById(id).textContent = (s.t != null ? s.t + " °C" : "—") + " · " + (s.h != null ? s.h + " %" : "—");
+    };
+    const descTemp = (t) => typeof t !== "number" || isNaN(t) ? "" : t < 10 ? "Холодно" : t < 18 ? "Прохладно" : t <= 25 ? "Комфортно" : t <= 28 ? "Тепло" : "Жарковато";
+    const descHum = (h) => typeof h !== "number" || isNaN(h) ? "" : h < 30 ? "Сухой воздух" : h <= 60 ? "В норме" : h <= 75 ? "Влажновато" : "Сыро";
+    const descPress = (p) => typeof p !== "number" || isNaN(p) ? "" : p < 750 ? "Пониженное" : p <= 768 ? "В норме для берега" : "Повышенное";
+    const descNoise = (n) => typeof n !== "number" || isNaN(n) ? "" : n < 38 ? "Очень тихо" : n < 52 ? "Спокойный фон" : n < 68 ? "Оживлённо" : "Шумно";
+    const descAvg = (a, c) => typeof a !== "number" || isNaN(a) ? "" : typeof c !== "number" || isNaN(c) ? "За текущие сутки" : Math.abs(c - a) < 0.7 ? "Ровно без перепадов" : c > a ? "Сейчас теплее среднего" : "Сейчас свежее среднего";
+    const descGas = (g) => typeof g !== "number" || isNaN(g) ? "" : g >= 4050 ? "Зашкал — нужен делитель" : g < 280 ? "Чистый воздух" : g < 500 ? "Есть примеси" : "Пора проветрить";
+    const loadScript = (src) => new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+    async function start() {
+      for (const u of CDNS) { try { await loadScript(u); if (window.mqtt) break; } catch (e) {} }
+      if (!window.mqtt) { statusEl.textContent = "MQTT не загрузился"; dotEl.className = "dot err"; return; }
+      const c = window.mqtt.connect(BROKER, { clientId: "web-" + Math.random().toString(16).slice(2, 10), reconnectPeriod: 4000 });
+      c.on("connect", () => { statusEl.textContent = "В сети"; dotEl.className = "dot ok"; c.subscribe(TOPIC); });
+      c.on("reconnect", () => { statusEl.textContent = "Переподключение…"; dotEl.className = "dot"; });
+      c.on("error", () => { statusEl.textContent = "Ошибка связи"; dotEl.className = "dot err"; });
+      c.on("message", (t, p) => {
+        try {
+          const d = JSON.parse(p.toString());
+          put("temp", d.temp); put("hum", d.hum); put("press", d.press); put("noise", d.noise); put("gas", d.gas); put("avg24", d.avg24_temp);
+          put("temp-state", descTemp(d.temp)); put("hum-state", descHum(d.hum)); put("press-state", descPress(d.press));
+          put("noise-state", descNoise(d.noise)); put("gas-state", descGas(d.gas)); put("avg-state", descAvg(d.avg24_temp, d.temp));
+          putSlot("m", d.morning); putSlot("d", d.day); putSlot("e", d.evening); putSlot("n", d.night);
+          document.getElementById("updated").textContent = new Date().toLocaleTimeString("ru-RU");
+        } catch (e) { console.error(e); }
       });
     }
-    async function start() {
-      for (const u of CDNS) {
-        try {
-          await loadScript(u);
-          if (window.mqtt) break;
-        } catch (err) {}
-      }
-      if (!window.mqtt) {
-        statusEl.textContent = "MQTT не загрузился";
-        dotEl.className = "dot err";
-        return;
-      }
-      const c = window.mqtt.connect(BROKER, {
-clientId: "web-" + Math.random().toString(16).slice(2, 10),
-reconnectPeriod: 4000
-});
-c.on("connect", function () {
-statusEl.textContent = "В сети";
-dotEl.className = "dot ok";
-c.subscribe(TOPIC);
-});
-c.on("reconnect", function () {
-statusEl.textContent = "Переподключение…";
-dotEl.className = "dot";
-});
-c.on("error", function () {
-statusEl.textContent = "Ошибка связи";
-dotEl.className = "dot err";
-});
-c.on("message", function (topic, payload) {
-try {
-const d = JSON.parse(payload.toString());
-put("temp", d.temp);
-put("hum", d.hum);
-put("press", d.press);
-put("noise", d.noise);
-put("avg24", d.avg24_temp);
-put("temp-state", describeTemp(d.temp));
-put("hum-state", describeHum(d.hum));
-put("press-state", describePress(d.press));
-put("noise-state", describeNoise(d.noise));
-put("avg-state", describeAvg(d.avg24_temp, d.temp));
-gasLabel(d.gas);
-putSlot("m", d.morning);
-putSlot("d", d.day);
-putSlot("e", d.evening);
-putSlot("n", d.night);
-document.getElementById("updated").textContent =
-new Date().toLocaleTimeString("ru-RU");
-} catch (e) {
-console.error(e);
-}
-});
-}
-start();
+    start();
+  </script>
+</body>
+</html>
