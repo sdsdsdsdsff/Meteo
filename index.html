@@ -7,7 +7,7 @@
   <style>
     :root {
       --bg: #08101d;
-      --surface: rgba(16, 27, 46, 0.86);
+      --surface: rgba(16, 27, 46, 0.88);
       --border: rgba(148, 163, 184, 0.22);
       --text: #f8fafc;
       --muted: #94a3b8;
@@ -22,8 +22,6 @@
         radial-gradient(620px 340px at 92% 6%, rgba(251, 146, 60, 0.15), transparent 70%),
         linear-gradient(180deg, #0b1629 0%, var(--bg) 100%);
       padding: 28px 18px 56px;
-      position: relative;
-      overflow-x: hidden;
     }
     .bg-grid {
       position: fixed;
@@ -35,17 +33,7 @@
       background-size: 36px 36px;
       mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.7), transparent 85%);
     }
-    .bg-horizon {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 180px;
-      pointer-events: none;
-      opacity: 0.45;
-    }
     .wrap { position: relative; max-width: 1060px; margin: 0 auto; }
-
     header {
       display: flex;
       justify-content: space-between;
@@ -66,7 +54,6 @@
       border: 1px solid var(--border);
       font-size: 13px;
       color: var(--muted);
-      backdrop-filter: blur(8px);
     }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: #fbbf24; }
     .dot.ok { background: #34d399; box-shadow: 0 0 10px #34d399; }
@@ -82,16 +69,14 @@
     @media (max-width: 520px) { .grid { grid-template-columns: 1fr; } }
 
     .frame {
-      position: relative;
       display: flex;
       align-items: center;
       gap: 16px;
       padding: 18px;
       border-radius: 20px;
       background: var(--surface);
-      border: 1.5px solid color-mix(in srgb, var(--c) 45%, rgba(148, 163, 184, 0.2));
+      border: 1.5px solid color-mix(in srgb, var(--c) 48%, rgba(148, 163, 184, 0.2));
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 12px 30px rgba(2, 6, 23, 0.35);
-      backdrop-filter: blur(10px);
     }
     .ico-box {
       flex: 0 0 72px;
@@ -99,10 +84,10 @@
       border-radius: 18px;
       display: grid;
       place-items: center;
-      background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--c) 26%, transparent), rgba(15, 23, 42, 0.85));
+      background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--c) 26%, transparent), rgba(15, 23, 42, 0.88));
       border: 1px solid color-mix(in srgb, var(--c) 50%, transparent);
     }
-    .ico-box svg { width: 52px; height: 52px; }
+    .ico-box svg { width: 50px; height: 50px; }
     .info { min-width: 0; flex: 1; }
     .name { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
     .val { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
@@ -121,7 +106,6 @@
       background: var(--surface);
       border: 1px solid var(--border);
       padding: 18px;
-      backdrop-filter: blur(10px);
     }
     .dp-title { font-size: 15px; font-weight: 700; margin-bottom: 14px; }
     .dp-grid {
@@ -142,11 +126,6 @@
 </head>
 <body>
   <div class="bg-grid"></div>
-  <svg class="bg-horizon" viewBox="0 0 1200 180" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M0,125 L160,72 L310,112 L490,48 L670,108 L860,64 L1040,104 L1200,76 L1200,180 L0,180 Z" fill="#13233f"/>
-    <path d="M0,148 Q300,130 600,148 T1200,148 L1200,180 L0,180 Z" fill="#0e1b33"/>
-  </svg>
-
   <div class="wrap">
     <header>
       <div>
@@ -163,103 +142,84 @@
 
     <section class="grid">
       <div class="frame c-temp">
-        <div class="ico-box">
-          <svg viewBox="0 0 64 64" fill="none">
-            <rect x="25" y="9" width="14" height="33" rx="7" stroke="#fb923c" stroke-width="3.2"/>
-            <circle cx="32" cy="46" r="10" fill="#fb923c" fill-opacity="0.25" stroke="#fb923c" stroke-width="3.2"/>
-            <circle cx="32" cy="46" r="5.5" fill="#fb923c"/>
-            <path d="M32 23V44" stroke="#fed7aa" stroke-width="4" stroke-linecap="round"/>
-            <path d="M44 16H50M44 24H48M44 32H50" stroke="#fb923c" stroke-width="2.8" stroke-linecap="round"/>
-          </svg>
-        </div>
+        <div class="ico-box" data-ico="temp"></div>
         <div class="info">
           <div class="name">Температура</div>
           <div class="val"><span id="temp">—</span><span class="unit">°C</span></div>
           <div class="sub">DHT22</div>
         </div>
       </div>
-
       <div class="frame c-hum">
-        <div class="ico-box">
-          <svg viewBox="0 0 64 64" fill="none">
-            <path d="M32 9C32 9 14 29.5 14 41C14 50.9 22.1 58 32 58C41.9 58 50 50.9 50 41C50 29.5 32 9 32 9Z" fill="#38bdf8" fill-opacity="0.22" stroke="#38bdf8" stroke-width="3.2" stroke-linejoin="round"/>
-            <path d="M23 41C23 46.2 26.8 50 32 50" stroke="#bae6fd" stroke-width="3.4" stroke-linecap="round"/>
-            <circle cx="40" cy="37" r="2.5" fill="#bae6fd"/>
-          </svg>
-        </div>
+        <div class="ico-box" data-ico="hum"></div>
         <div class="info">
           <div class="name">Влажность</div>
           <div class="val"><span id="hum">—</span><span class="unit">%</span></div>
           <div class="sub">Относительная</div>
         </div>
       </div>
-
       <div class="frame c-press">
-        <div class="ico-box">
-          <svg viewBox="0 0 64 64" fill="none">
-            <circle cx="32" cy="34" r="21" fill="#a78bfa" fill-opacity="0.18" stroke="#a78bfa" stroke-width="3.2"/>
-            <path d="M18 34H22M42 34H46M32 19V23M22 24L25 27M42 24L39 27" stroke="#ddd6fe" stroke-width="2.8" stroke-linecap="round"/>
-            <path d="M32 34L43 24" stroke="#f5f3ff" stroke-width="3.6" stroke-linecap="round"/>
-            <circle cx="32" cy="34" r="4" fill="#a78bfa"/>
-            <path d="M25 9H39" stroke="#a78bfa" stroke-width="3.2" stroke-linecap="round"/>
-          </svg>
-        </div>
+        <div class="ico-box" data-ico="press"></div>
         <div class="info">
           <div class="name">Давление</div>
           <div class="val"><span id="press">—</span><span class="unit">мм рт. ст.</span></div>
           <div class="sub">BMP180</div>
         </div>
       </div>
-
       <div class="frame c-noise">
-        <div class="ico-box">
-          <svg viewBox="0 0 64 64" fill="none">
-            <path d="M12 26H20L32 16V48L20 38H12C10.3 38 9 36.7 9 35V29C9 27.3 10.3 26 12 26Z" fill="#34d399" fill-opacity="0.25" stroke="#34d399" stroke-width="3.2" stroke-linejoin="round"/>
-            <path d="M40 24C43.5 28 43.5 36 40 40" stroke="#a7f3d0" stroke-width="3.2" stroke-linecap="round"/>
-            <path d="M47 17C53.5 25 53.5 39 47 47" stroke="#34d399" stroke-width="3.2" stroke-linecap="round"/>
-          </svg>
-        </div>
+        <div class="ico-box" data-ico="noise"></div>
         <div class="info">
           <div class="name">Шум</div>
           <div class="val"><span id="noise">—</span><span class="unit">дБ</span></div>
           <div class="sub">MAX9814</div>
         </div>
       </div>
-
       <div class="frame c-gas">
-        <div class="ico-box">
-          <svg viewBox="0 0 64 64" fill="none">
-            <path d="M18 48H46C51.5 48 55 44.2 55 39.2C55 34.5 51.4 30.8 46.7 30.6C45.1 23.8 39.1 19 32 19C23.7 19 17 25.7 17 34C12.5 34.6 9 38.2 9 42.6C9 45.8 12.6 48 18 48Z" fill="#facc15" fill-opacity="0.22" stroke="#facc15" stroke-width="3.2" stroke-linejoin="round"/>
-            <path d="M25 14C25 11 27 10 27 8M35 14C35 11 37 10 37 8M44 17C44 14 46 13 46 11" stroke="#fef08a" stroke-width="2.8" stroke-linecap="round"/>
-          </svg>
-        </div>
+        <div class="ico-box" data-ico="gas"></div>
         <div class="info">
           <div class="name">Газ (MQ-135)</div>
           <div class="val"><span id="gas">—</span><span class="unit">АЦП</span></div>
           <div class="sub" id="gas-state">Сырой сигнал 0–4095</div>
         </div>
       </div>
-
       <div class="frame c-avg">
-        <div class="ico-box">
-          <svg viewBox="0 0 64 64" fill="none">
-            <circle cx="32" cy="32" r="21" fill="#f472b6" fill-opacity="0.18" stroke="#f472b6" stroke-width="3.2"/>
-            <path d="M32 19V33L42 38" stroke="#fbcfe8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="32" cy="32" r="3" fill="#f472b6"/>
-          </svg>
-        </div>
+        <div class="ico-box" data-ico="avg"></div>
         <div class="info">
-          Средняя за 24 ч
-—°C
-Сброс в 00:00
+          <div class="name">Средняя за 24 ч</div>
+          <div class="val"><span id="avg24">—</span><span class="unit">°C</span></div>
+          <div class="sub">Сброс в 00:00</div>
+        </div>
+      </div>
+    </section>
 
-По времени суток
+    <section class="dayparts">
+      <div class="dp-title">По времени суток</div>
+      <div class="dp-grid">
+        <div class="dp-item"><div class="dp-name">Утро</div><div class="dp-val" id="m">—</div></div>
+        <div class="dp-item"><div class="dp-name">День</div><div class="dp-val" id="d">—</div></div>
+        <div class="dp-item"><div class="dp-name">Вечер</div><div class="dp-val" id="e">—</div></div>
+        <div class="dp-item"><div class="dp-name">Ночь</div><div class="dp-val" id="n">—</div></div>
+      </div>
+    </section>
+  </div>
 
-Утро—
-День—
-Вечер—
-Ночь—
+  <script>
+    const ICONS = {
+      temp: '<rect x="25" y="9" width="14" height="33" rx="7" stroke="#fb923c" stroke-width="3.2"/><circle cx="32" cy="46" r="10" fill="#fb923c" fill-opacity="0.25" stroke="#fb923c" stroke-width="3.2"/><circle cx="32" cy="46" r="5.5" fill="#fb923c"/><path d="M32 23V44" stroke="#fed7aa" stroke-width="4" stroke-linecap="round"/><path d="M44 16H50M44 24H48M44 32H50" stroke="#fb923c" stroke-width="2.8" stroke-linecap="round"/>',
+      hum: '<path d="M32 9C32 9 14 29.5 14 41C14 50.9 22.1 58 32 58C41.9 58 50 50.9 50 41C50 29.5 32 9 32 9Z" fill="#38bdf8" fill-opacity="0.22" stroke="#38bdf8" stroke-width="3.2" stroke-linejoin="round"/><path d="M23 41C23 46.2 26.8 50 32 50" stroke="#bae6fd" stroke-width="3.4" stroke-linecap="round"/><circle cx="40" cy="37" r="2.5" fill="#bae6fd"/>',
+      press: '<circle cx="32" cy="34" r="21" fill="#a78bfa" fill-opacity="0.18" stroke="#a78bfa" stroke-width="3.2"/><path d="M18 34H22M42 34H46M32 19V23M22 24L25 27M42 24L39 27" stroke="#ddd6fe" stroke-width="2.8" stroke-linecap="round"/><path d="M32 34L43 24" stroke="#f5f3ff" stroke-width="3.6" stroke-linecap="round"/><circle cx="32" cy="34" r="4" fill="#a78bfa"/><path d="M25 9H39" stroke="#a78bfa" stroke-width="3.2" stroke-linecap="round"/>',
+      noise: '<path d="M12 26H20L32 16V48L20 38H12C10.3 38 9 36.7 9 35V29C9 27.3 10.3 26 12 26Z" fill="#34d399" fill-opacity="0.25" stroke="#34d399" stroke-width="3.2" stroke-linejoin="round"/><path d="M40 24C43.5 28 43.5 36 40 40" stroke="#a7f3d0" stroke-width="3.2" stroke-linecap="round"/><path d="M47 17C53.5 25 53.5 39 47 47" stroke="#34d399" stroke-width="3.2" stroke-linecap="round"/>',
+      gas: '<path d="M18 48H46C51.5 48 55 44.2 55 39.2C55 34.5 51.4 30.8 46.7 30.6C45.1 23.8 39.1 19 32 19C23.7 19 17 25.7 17 34C12.5 34.6 9 38.2 9 42.6C9 45.8 12.6 48 18 48Z" fill="#facc15" fill-opacity="0.22" stroke="#facc15" stroke-width="3.2" stroke-linejoin="round"/><path d="M25 14C25 11 27 10 27 8M35 14C35 11 37 10 37 8M44 17C44 14 46 13 46 11" stroke="#fef08a" stroke-width="2.8" stroke-linecap="round"/>',
+      avg: '<circle cx="32" cy="32" r="21" fill="#f472b6" fill-opacity="0.18" stroke="#f472b6" stroke-width="3.2"/><path d="M32 19V33L42 38" stroke="#fbcfe8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="32" r="3" fill="#f472b6"/>'
+    };
 
+    document.querySelectorAll("[data-ico]").forEach((el) => {
+      const ns = "http://w3.org";
+      const svg = document.createElementNS(ns, "svg");
+      svg.setAttribute("viewBox", "0 0 64 64");
+      svg.setAttribute("fill", "none");
+      svg.innerHTML = ICONS[el.dataset.ico] || "";
+      el.appendChild(svg);
+    });
 const TOPIC = "Mega-Ingener/meteo";
 const BROKER = ["wss://", "broker.", "hivemq", ".com:8884/mqtt"].join("");
 const CDNS = [
@@ -298,7 +258,10 @@ document.head.appendChild(s);
 }
 async function start() {
 for (const u of CDNS) {
-try { await loadScript(u); if (window.mqtt) break; } catch () {}
+try {
+await loadScript(u);
+if (window.mqtt) break;
+} catch () {}
 }
 if (!window.mqtt) {
 statusEl.textContent = "MQTT не загрузился";
@@ -337,8 +300,9 @@ putSlot("e", d.evening);
 putSlot("n", d.night);
 document.getElementById("updated").textContent =
 new Date().toLocaleTimeString("ru-RU");
-} catch (e) { console.error(e); }
+} catch (e) {
+console.error(e);
+}
 });
 }
 start();
-
